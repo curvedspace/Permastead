@@ -113,63 +113,19 @@ namespace Services
 
         public static Bitmap GetPlantImage(Plant? plant)
         {
-            if (plant == null)
+            if (plant != null)
             {
-                AssetLoader.GetAssets(new Uri("avares://Permastead"),null);
-                return new Bitmap(AssetLoader.Open(new Uri("avares://Permastead/Assets/plant_icon.png"), null));
-            }
-            else
-            {
-                //get image location
-                var userFolder = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-                var isWindows = System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
+                var imageFile = AppPaths.GetPlantImageFile(plant.Id);
 
-                if (isWindows)
+                if (File.Exists(imageFile))
                 {
-                    var newLocation = userFolder + @"\.config\permastead\images\plants\" + plant.Id + ".png";
-                    FileInfo fi = new FileInfo(newLocation);
-
-                    if (fi.Exists)
-                    {
-                        {
-                            using var stream = fi.OpenRead();
-                            using (var streamReader = new StreamReader(stream))
-                            {
-                                Bitmap pic = new Bitmap(stream);
-                                return pic;
-                            }
-                        }
-                    }
-                    else
-                    {
-                        AssetLoader.GetAssets(new Uri("avares://Permastead"),null);
-                        return new Bitmap(AssetLoader.Open(new Uri("avares://Permastead/Assets/plant_icon.png"), null));
-                    }
-                    
+                    using var stream = File.OpenRead(imageFile);
+                    return new Bitmap(stream);
                 }
-                else
-                {
-                    var newLocation = userFolder + @"/.config/permastead/images/plants/" + plant.Id + ".png";
-                    FileInfo fi = new FileInfo(newLocation);
-
-                    if (fi.Exists)
-                    {
-                        using var stream = fi.OpenRead();
-                        using (var streamReader = new StreamReader(stream))
-                        {
-                            Bitmap pic = new Bitmap(stream);
-                            return pic;
-                        }
-                    }
-                    else
-                    {
-                        //use the default plant photo
-                        AssetLoader.GetAssets(new Uri("avares://Permastead"),null);
-                        return new Bitmap(AssetLoader.Open(new Uri("avares://Permastead/Assets/plant_icon.png"), null));
-                    }
-                }
-                
             }
+
+            //use the default plant photo
+            return new Bitmap(AssetLoader.Open(new Uri("avares://Permastead/Assets/plant_icon.png"), null));
         }
     }
 }

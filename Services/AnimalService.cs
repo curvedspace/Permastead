@@ -2,7 +2,6 @@ using DataAccess;
 using Models;
 using DataAccess.Server;
 using AnimalRepository = DataAccess.Local.AnimalRepository;
-using AnimalTypeRepository = DataAccess.Local.AnimalTypeRepository;
 
 namespace Services;
 
@@ -26,18 +25,7 @@ public static class AnimalService
     
     public static List<AnimalType> GetAllAnimalTypes(ServiceMode mode)
     {
-        var types = new List<AnimalType>();
-
-        if (mode == ServiceMode.Local)
-        {
-            types = DataAccess.Local.AnimalTypeRepository.GetAll(DataConnection.GetLocalDataSource());
-        }
-        else
-        {
-            types = DataAccess.Server.AnimalTypeRepository.GetAll(DataConnection.GetServerConnectionString());
-        }
-
-        return types;
+        return DataAccess.Infrastructure.CodeTables.AnimalTypes(mode.Connections()).GetAll();
     }
     
     public static List<TagData> GetAllTags(ServiceMode mode)
@@ -165,34 +153,9 @@ public static class AnimalService
     
     public static bool CommitAnimalTypeRecord(ServiceMode mode, AnimalType item)
     {
-        bool rtnValue = false;
-        
-        if (item.Id > 0)
-        {
-            if (mode == ServiceMode.Local)
-            {
-                AnimalTypeRepository.Update(item);
-            }
-            else
-            {
-                DataAccess.Server.AnimalTypeRepository.Update(item);
-            }
-            
-        }
-        else
-        {
-            // insert new record
-            if (mode == ServiceMode.Local)
-            {
-                AnimalTypeRepository.Insert(item);
-            }
-            else
-            {
-                DataAccess.Server.AnimalTypeRepository.Insert(item);
-            }
-        }
+        var repository = DataAccess.Infrastructure.CodeTables.AnimalTypes(mode.Connections());
 
-        return rtnValue;
-        
+        // update existing records, insert new ones
+        return item.Id > 0 ? repository.Update(item) : repository.Insert(item);
     }
 }

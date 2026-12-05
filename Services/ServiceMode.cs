@@ -1,4 +1,5 @@
-﻿
+﻿using DataAccess.Infrastructure;
+
 namespace Services
 {
     /// <summary>
@@ -9,5 +10,12 @@ namespace Services
     {
         Local = 0,
         Server
+    }
+
+    public static class ServiceModeExtensions
+    {
+        /// <summary>The connection factory for the database this mode uses.</summary>
+        public static IDbConnectionFactory Connections(this ServiceMode mode) =>
+            mode == ServiceMode.Local ? DbConnectionFactories.Local : DbConnectionFactories.Server;
     }
 }

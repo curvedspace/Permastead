@@ -24,18 +24,7 @@ public class HarvestService
     
     public static List<HarvestType> GetAllHarvestTypes(ServiceMode mode)
     {
-        var harvests = new List<HarvestType>();
-
-        if (mode == ServiceMode.Local)
-        {
-            harvests = HarvestTypeRepository.GetAll(DataConnection.GetLocalDataSource());
-        }
-        else
-        {
-            harvests = DataAccess.Server.HarvestTypeRepository.GetAll(DataConnection.GetServerConnectionString());
-        }
-
-        return harvests;
+        return DataAccess.Infrastructure.CodeTables.HarvestTypes(mode.Connections()).GetAll();
     }
     
     public static bool CommitRecord(ServiceMode mode, Harvest item)

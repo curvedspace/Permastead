@@ -73,34 +73,12 @@ namespace Services
         
         public static List<ToDoType> GetAllToDoTypes(ServiceMode mode)
         {
-            var todoTypes = new List<ToDoType>();
-
-            if (mode == ServiceMode.Local)
-            {
-                todoTypes = ToDoTypeRepository.GetAll(DataConnection.GetLocalDataSource());
-            }
-            else
-            {
-                todoTypes = DataAccess.Server.ToDoTypeRepository.GetAll(DataConnection.GetServerConnectionString());
-            }
-
-            return todoTypes;
+            return DataAccess.Infrastructure.CodeTables.ToDoTypes(mode.Connections()).GetAll();
         }
-        
+
         public static List<ToDoStatus> GetAllToDoStatuses(ServiceMode mode)
         {
-            var todoStatuses = new List<ToDoStatus>();
-
-            if (mode == ServiceMode.Local)
-            {
-                todoStatuses = ToDoStatusRepository.GetAll(DataConnection.GetLocalDataSource());
-            }
-            else
-            {
-                todoStatuses = DataAccess.Server.ToDoStatusRepository.GetAll(DataConnection.GetServerConnectionString());
-            }
-
-            return todoStatuses;
+            return DataAccess.Infrastructure.CodeTables.ToDoStatuses(mode.Connections()).GetAll();
         }
 
         public static bool DoesToDoExist(ServiceMode mode, string? description)

@@ -8,6 +8,9 @@ namespace DataAccess.Local
 {
     public static class HomesteaderRepository
     {
+        /// <summary>Default data is always seeded into the local SQLite database.</summary>
+        private static Infrastructure.IDbConnectionFactory LocalDb => Infrastructure.DbConnectionFactories.Local;
+
         /// <summary>
         /// Verifies the database either exists or can be created.
         /// </summary>
@@ -66,7 +69,13 @@ namespace DataAccess.Local
         /// <summary>
         /// Creates the Sqlite schema.
         /// </summary>
-        private static void CreateSchema()
+        private static void CreateSchema() => CreateSchema(LocalDb);
+
+        /// <summary>
+        /// Creates the SQLite schema in the database the factory points at.
+        /// Public so tests can build the real schema in a throwaway database.
+        /// </summary>
+        public static void CreateSchema(Infrastructure.IDbConnectionFactory db)
         {
             var sql = @"-- CODE TABLES SECTION
 
@@ -833,7 +842,7 @@ namespace DataAccess.Local
 			);" +
             "";
             
-            using (IDbConnection connection = new SqliteConnection(DataConnection.GetLocalDataSource()))
+            using (IDbConnection connection = db.CreateConnection())
             {
                 connection.Open();
 
@@ -1042,42 +1051,42 @@ namespace DataAccess.Local
             #region FeedSource
 
             var fs = new FeedSource { Code = "NA", Description = "Not Available" };
-            FeedSourceRepository.Insert(fs);
+            Infrastructure.CodeTables.FeedSources(LocalDb).Insert(fs);
 
             fs = new FeedSource { Code = "INTERNAL", Description = "Internal" };
-            FeedSourceRepository.Insert(fs);
+            Infrastructure.CodeTables.FeedSources(LocalDb).Insert(fs);
 
             #endregion
 
             #region PlantingState
 
             var ps = new PlantingState() { Code = "SD", Description = "Seedling" };
-            PlantingStateRepository.Insert(ps);
+            Infrastructure.CodeTables.PlantingStates(LocalDb).Insert(ps);
 
             ps = new PlantingState { Code = "IP", Description = "In Pot" };
-            PlantingStateRepository.Insert(ps);
+            Infrastructure.CodeTables.PlantingStates(LocalDb).Insert(ps);
             
             ps = new PlantingState { Code = "IG", Description = "In Ground" };
-            PlantingStateRepository.Insert(ps);
+            Infrastructure.CodeTables.PlantingStates(LocalDb).Insert(ps);
             
             ps = new PlantingState { Code = "H", Description = "Harvested" };
-            PlantingStateRepository.Insert(ps);
+            Infrastructure.CodeTables.PlantingStates(LocalDb).Insert(ps);
             
             ps = new PlantingState { Code = "DEAD", Description = "Deceased" };
-            PlantingStateRepository.Insert(ps);
+            Infrastructure.CodeTables.PlantingStates(LocalDb).Insert(ps);
 
             #endregion
             
             #region Seasonality
 
             var s = new Seasonality() { Code = "A", Description = "Annual" };
-            SeasonalityRepository.Insert(s);
+            Infrastructure.CodeTables.Seasonalities(LocalDb).Insert(s);
 
             s = new Seasonality { Code = "B", Description = "Biennial" };
-            SeasonalityRepository.Insert(s);
+            Infrastructure.CodeTables.Seasonalities(LocalDb).Insert(s);
             
             s = new Seasonality { Code = "P", Description = "Perennial" };
-            SeasonalityRepository.Insert(s);
+            Infrastructure.CodeTables.Seasonalities(LocalDb).Insert(s);
 
             #endregion
             
@@ -1115,10 +1124,10 @@ namespace DataAccess.Local
 			#region Vendor
 
 			var v = new Vendor { Code = "HM", Description = "Homemade", Rating = 0 };
-			VendorRepository.Insert(v);
+			Infrastructure.CodeTables.Vendors(LocalDb).Insert(v);
 			
 			v = new Vendor { Code = "UNKNOWN", Description = "Unknown", Rating = 0 };
-            VendorRepository.Insert(v);
+            Infrastructure.CodeTables.Vendors(LocalDb).Insert(v);
 
             #endregion
 
@@ -1180,98 +1189,98 @@ namespace DataAccess.Local
             
             // -- Groups
             var ig = new InventoryGroup { Author = new Person(1), Description = "Unknown" };
-            InventoryGroupRepository.Insert(ig);
+            Infrastructure.CodeTables.InventoryGroups(LocalDb).Insert(ig);
             
             ig = new InventoryGroup { Author = new Person(1), Description = "Electronics" };
-            InventoryGroupRepository.Insert(ig);
+            Infrastructure.CodeTables.InventoryGroups(LocalDb).Insert(ig);
             
             ig = new InventoryGroup { Author = new Person(1), Description = "Cookware" };
-            InventoryGroupRepository.Insert(ig);
+            Infrastructure.CodeTables.InventoryGroups(LocalDb).Insert(ig);
             
             ig = new InventoryGroup { Author = new Person(1), Description = "Dishware" };
-            InventoryGroupRepository.Insert(ig);
+            Infrastructure.CodeTables.InventoryGroups(LocalDb).Insert(ig);
             
             ig = new InventoryGroup { Author = new Person(1), Description = "Drinkware" };
-            InventoryGroupRepository.Insert(ig);
+            Infrastructure.CodeTables.InventoryGroups(LocalDb).Insert(ig);
             
             ig = new InventoryGroup { Author = new Person(1), Description = "Vehicles" };
-            InventoryGroupRepository.Insert(ig);
+            Infrastructure.CodeTables.InventoryGroups(LocalDb).Insert(ig);
             
             ig = new InventoryGroup { Author = new Person(1), Description = "Tools" };
-            InventoryGroupRepository.Insert(ig);
+            Infrastructure.CodeTables.InventoryGroups(LocalDb).Insert(ig);
             
             ig = new InventoryGroup { Author = new Person(1), Description = "Musical Instruments" };
-            InventoryGroupRepository.Insert(ig);
+            Infrastructure.CodeTables.InventoryGroups(LocalDb).Insert(ig);
             
             ig = new InventoryGroup { Author = new Person(1), Description = "Furniture" };
-            InventoryGroupRepository.Insert(ig);
+            Infrastructure.CodeTables.InventoryGroups(LocalDb).Insert(ig);
             
             ig = new InventoryGroup { Author = new Person(1), Description = "Artwork" };
-            InventoryGroupRepository.Insert(ig);
+            Infrastructure.CodeTables.InventoryGroups(LocalDb).Insert(ig);
             
             ig = new InventoryGroup { Author = new Person(1), Description = "Energy" };
-            InventoryGroupRepository.Insert(ig);
+            Infrastructure.CodeTables.InventoryGroups(LocalDb).Insert(ig);
 
             // -- Types
             var iType = new InventoryType { Author = new Person(1), Description = "Unknown" };
-            InventoryTypeRepository.Insert(iType);
+            Infrastructure.CodeTables.InventoryTypes(LocalDb).Insert(iType);
             
             iType = new InventoryType { Author = new Person(1), Description = "Computers" };
-            InventoryTypeRepository.Insert(iType);
+            Infrastructure.CodeTables.InventoryTypes(LocalDb).Insert(iType);
             
             iType = new InventoryType { Author = new Person(1), Description = "Computer Storage" };
-            InventoryTypeRepository.Insert(iType);
+            Infrastructure.CodeTables.InventoryTypes(LocalDb).Insert(iType);
             
             iType = new InventoryType { Author = new Person(1), Description = "Computer Monitor" };
-            InventoryTypeRepository.Insert(iType);
+            Infrastructure.CodeTables.InventoryTypes(LocalDb).Insert(iType);
 
             iType = new InventoryType { Author = new Person(1), Description = "Cymbal" };
-            InventoryTypeRepository.Insert(iType);
+            Infrastructure.CodeTables.InventoryTypes(LocalDb).Insert(iType);
 
             iType = new InventoryType { Author = new Person(1), Description = "Guitar" };
-            InventoryTypeRepository.Insert(iType);
+            Infrastructure.CodeTables.InventoryTypes(LocalDb).Insert(iType);
 
             iType = new InventoryType { Author = new Person(1), Description = "Drums" };
-            InventoryTypeRepository.Insert(iType);
+            Infrastructure.CodeTables.InventoryTypes(LocalDb).Insert(iType);
 
             iType = new InventoryType { Author = new Person(1), Description = "Television" };
-            InventoryTypeRepository.Insert(iType);
+            Infrastructure.CodeTables.InventoryTypes(LocalDb).Insert(iType);
             
             iType = new InventoryType { Author = new Person(1), Description = "Chair" };
-            InventoryTypeRepository.Insert(iType);
+            Infrastructure.CodeTables.InventoryTypes(LocalDb).Insert(iType);
             
             iType = new InventoryType { Author = new Person(1), Description = "Sofa" };
-            InventoryTypeRepository.Insert(iType);
+            Infrastructure.CodeTables.InventoryTypes(LocalDb).Insert(iType);
             
             iType = new InventoryType { Author = new Person(1), Description = "Bed" };
-            InventoryTypeRepository.Insert(iType);
+            Infrastructure.CodeTables.InventoryTypes(LocalDb).Insert(iType);
             
             iType = new InventoryType { Author = new Person(1), Description = "Painting" };
-            InventoryTypeRepository.Insert(iType);
+            Infrastructure.CodeTables.InventoryTypes(LocalDb).Insert(iType);
             
             iType = new InventoryType { Author = new Person(1), Description = "Sculpture" };
-            InventoryTypeRepository.Insert(iType);
+            Infrastructure.CodeTables.InventoryTypes(LocalDb).Insert(iType);
             
             iType = new InventoryType { Author = new Person(1), Description = "Car" };
-            InventoryTypeRepository.Insert(iType);
+            Infrastructure.CodeTables.InventoryTypes(LocalDb).Insert(iType);
             
             iType = new InventoryType { Author = new Person(1), Description = "Truck" };
-            InventoryTypeRepository.Insert(iType);
+            Infrastructure.CodeTables.InventoryTypes(LocalDb).Insert(iType);
             
             iType = new InventoryType { Author = new Person(1), Description = "Bicycle" };
-            InventoryTypeRepository.Insert(iType);
+            Infrastructure.CodeTables.InventoryTypes(LocalDb).Insert(iType);
             
             iType = new InventoryType { Author = new Person(1), Description = "Generator" };
-            InventoryTypeRepository.Insert(iType);
+            Infrastructure.CodeTables.InventoryTypes(LocalDb).Insert(iType);
             
             iType = new InventoryType { Author = new Person(1), Description = "Solar Panel" };
-            InventoryTypeRepository.Insert(iType);
+            Infrastructure.CodeTables.InventoryTypes(LocalDb).Insert(iType);
             
             iType = new InventoryType { Author = new Person(1), Description = "Glass" };
-            InventoryTypeRepository.Insert(iType);
+            Infrastructure.CodeTables.InventoryTypes(LocalDb).Insert(iType);
             
             iType = new InventoryType { Author = new Person(1), Description = "Plate" };
-            InventoryTypeRepository.Insert(iType);
+            Infrastructure.CodeTables.InventoryTypes(LocalDb).Insert(iType);
             
             #endregion
             
@@ -1997,41 +2006,41 @@ namespace DataAccess.Local
             #region ToDos
 
             var tdt = new ToDoType { Description = "Unknown" };
-            ToDoTypeRepository.Insert(tdt);
+            Infrastructure.CodeTables.ToDoTypes(LocalDb).Insert(tdt);
 			            
             tdt = new ToDoType { Description = "Miscellaneous" };
-            ToDoTypeRepository.Insert(tdt);
+            Infrastructure.CodeTables.ToDoTypes(LocalDb).Insert(tdt);
 
             tdt = new ToDoType { Description = "Gardening" };
-            ToDoTypeRepository.Insert(tdt);
+            Infrastructure.CodeTables.ToDoTypes(LocalDb).Insert(tdt);
 
             tdt = new ToDoType { Description = "Household" };
-            ToDoTypeRepository.Insert(tdt);
+            Infrastructure.CodeTables.ToDoTypes(LocalDb).Insert(tdt);
 
             tdt = new ToDoType { Description = "Business" };
-            ToDoTypeRepository.Insert(tdt);
+            Infrastructure.CodeTables.ToDoTypes(LocalDb).Insert(tdt);
 
             tdt = new ToDoType { Description = "Educational" };
-            ToDoTypeRepository.Insert(tdt);
+            Infrastructure.CodeTables.ToDoTypes(LocalDb).Insert(tdt);
             
             tdt = new ToDoType { Description = "Financial" };
-            ToDoTypeRepository.Insert(tdt);
+            Infrastructure.CodeTables.ToDoTypes(LocalDb).Insert(tdt);
 
 
             var tds = new ToDoStatus { Description = "Unknown" };
-            ToDoStatusRepository.Insert(tds);
+            Infrastructure.CodeTables.ToDoStatuses(LocalDb).Insert(tds);
 
             tds = new ToDoStatus { Description = "Acknowledged" };
-            ToDoStatusRepository.Insert(tds);
+            Infrastructure.CodeTables.ToDoStatuses(LocalDb).Insert(tds);
 
             tds = new ToDoStatus { Description = "In Progress" };
-            ToDoStatusRepository.Insert(tds);
+            Infrastructure.CodeTables.ToDoStatuses(LocalDb).Insert(tds);
 
             tds = new ToDoStatus { Description = "Abandoned" };
-            ToDoStatusRepository.Insert(tds);
+            Infrastructure.CodeTables.ToDoStatuses(LocalDb).Insert(tds);
 
             tds = new ToDoStatus { Description = "Complete" };
-            ToDoStatusRepository.Insert(tds);
+            Infrastructure.CodeTables.ToDoStatuses(LocalDb).Insert(tds);
 
 
 			var todo = new ToDo
@@ -2132,19 +2141,19 @@ namespace DataAccess.Local
             #region Frequency
             
             var freq = new Frequency() { Code = "Y", Description = "Yearly" };
-            FrequencyRepository.Insert(freq);
+            Infrastructure.CodeTables.Frequencies(LocalDb).Insert(freq);
             
             freq = new Frequency() { Code = "M", Description = "Monthly" };
-            FrequencyRepository.Insert(freq);
+            Infrastructure.CodeTables.Frequencies(LocalDb).Insert(freq);
             
             freq = new Frequency() { Code = "W", Description = "Weekly" };
-            FrequencyRepository.Insert(freq);
+            Infrastructure.CodeTables.Frequencies(LocalDb).Insert(freq);
             
             freq = new Frequency() { Code = "D", Description = "Daily" };
-            FrequencyRepository.Insert(freq);
+            Infrastructure.CodeTables.Frequencies(LocalDb).Insert(freq);
             
             freq = new Frequency() { Code = "O", Description = "Once" };
-            FrequencyRepository.Insert(freq);
+            Infrastructure.CodeTables.Frequencies(LocalDb).Insert(freq);
             
             #endregion
             
@@ -2198,94 +2207,94 @@ namespace DataAccess.Local
             #region AnimalTypes
             
             var animalType = new AnimalType() { Code = "CAT", Description = "Cat" };
-            AnimalTypeRepository.Insert(animalType);
+            Infrastructure.CodeTables.AnimalTypes(LocalDb).Insert(animalType);
             
             animalType = new AnimalType() { Code = "DUCK", Description = "Duck" };
-            AnimalTypeRepository.Insert(animalType);
+            Infrastructure.CodeTables.AnimalTypes(LocalDb).Insert(animalType);
             
             animalType = new AnimalType() { Code = "DOG", Description = "Dog" };
-            AnimalTypeRepository.Insert(animalType);
+            Infrastructure.CodeTables.AnimalTypes(LocalDb).Insert(animalType);
             
             animalType = new AnimalType() { Code = "COW", Description = "Cow" };
-            AnimalTypeRepository.Insert(animalType);
+            Infrastructure.CodeTables.AnimalTypes(LocalDb).Insert(animalType);
             
             animalType = new AnimalType() { Code = "GOOSE", Description = "Goose" };
-            AnimalTypeRepository.Insert(animalType);
+            Infrastructure.CodeTables.AnimalTypes(LocalDb).Insert(animalType);
             
             animalType = new AnimalType() { Code = "CHICK", Description = "Chicken" };
-            AnimalTypeRepository.Insert(animalType);
+            Infrastructure.CodeTables.AnimalTypes(LocalDb).Insert(animalType);
             
             animalType = new AnimalType() { Code = "GOAT", Description = "Goat" };
-            AnimalTypeRepository.Insert(animalType);
+            Infrastructure.CodeTables.AnimalTypes(LocalDb).Insert(animalType);
             
             animalType = new AnimalType() { Code = "FISH", Description = "Fish" };
-            AnimalTypeRepository.Insert(animalType);
+            Infrastructure.CodeTables.AnimalTypes(LocalDb).Insert(animalType);
             
             animalType = new AnimalType() { Code = "PIG", Description = "Pig" };
-            AnimalTypeRepository.Insert(animalType);
+            Infrastructure.CodeTables.AnimalTypes(LocalDb).Insert(animalType);
             
             animalType = new AnimalType() { Code = "RABBIT", Description = "Rabbit" };
-            AnimalTypeRepository.Insert(animalType);
+            Infrastructure.CodeTables.AnimalTypes(LocalDb).Insert(animalType);
             
             #endregion
             
             #region PreservationTypes
             
             var pType = new FoodPreservationType() { Description = "Canning" };
-            PreservationTypeRepository.Insert(pType);
+            Infrastructure.CodeTables.PreservationTypes(LocalDb).Insert(pType);
             
             pType = new FoodPreservationType() { Description = "Fermentation" };
-            PreservationTypeRepository.Insert(pType);
+            Infrastructure.CodeTables.PreservationTypes(LocalDb).Insert(pType);
             
             pType = new FoodPreservationType() { Description = "Pickling" };
-            PreservationTypeRepository.Insert(pType);
+            Infrastructure.CodeTables.PreservationTypes(LocalDb).Insert(pType);
             
             pType = new FoodPreservationType() { Description = "Freezing" };
-            PreservationTypeRepository.Insert(pType);
+            Infrastructure.CodeTables.PreservationTypes(LocalDb).Insert(pType);
             
             pType = new FoodPreservationType() { Description = "Dehydration" };
-            PreservationTypeRepository.Insert(pType);
+            Infrastructure.CodeTables.PreservationTypes(LocalDb).Insert(pType);
             
             pType = new FoodPreservationType() { Description = "Tincture" };
-            PreservationTypeRepository.Insert(pType);
+            Infrastructure.CodeTables.PreservationTypes(LocalDb).Insert(pType);
             
             pType = new FoodPreservationType() { Description = "Vinegar" };
-            PreservationTypeRepository.Insert(pType);
+            Infrastructure.CodeTables.PreservationTypes(LocalDb).Insert(pType);
             
             pType = new FoodPreservationType() { Description = "Honey" };
-            PreservationTypeRepository.Insert(pType);
+            Infrastructure.CodeTables.PreservationTypes(LocalDb).Insert(pType);
             
             #endregion
             
             #region PreservationStatus
             
             var pStatus = new PreservationStatus() { Description = "In Progress" };
-            PreservationStatusRepository.Insert(pStatus);
+            Infrastructure.CodeTables.PreservationStatuses(LocalDb).Insert(pStatus);
             
             pStatus = new PreservationStatus() { Description = "Abandoned" };
-            PreservationStatusRepository.Insert(pStatus);
+            Infrastructure.CodeTables.PreservationStatuses(LocalDb).Insert(pStatus);
             
             pStatus = new PreservationStatus() { Description = "Complete" };
-            PreservationStatusRepository.Insert(pStatus);
+            Infrastructure.CodeTables.PreservationStatuses(LocalDb).Insert(pStatus);
             
             #endregion
             
             #region HarvestTypes
             
             var harvestType = new HarvestType() { Description = "Plant" };
-            HarvestTypeRepository.Insert(harvestType);
+            Infrastructure.CodeTables.HarvestTypes(LocalDb).Insert(harvestType);
             
             harvestType = new HarvestType() { Description = "Animal" };
-            HarvestTypeRepository.Insert(harvestType);
+            Infrastructure.CodeTables.HarvestTypes(LocalDb).Insert(harvestType);
             
             harvestType = new HarvestType() { Description = "Materials" };
-            HarvestTypeRepository.Insert(harvestType);
+            Infrastructure.CodeTables.HarvestTypes(LocalDb).Insert(harvestType);
             
             harvestType = new HarvestType() { Description = "Energy" };
-            HarvestTypeRepository.Insert(harvestType);
+            Infrastructure.CodeTables.HarvestTypes(LocalDb).Insert(harvestType);
             
             harvestType = new HarvestType() { Description = "Other" };
-            HarvestTypeRepository.Insert(harvestType);
+            Infrastructure.CodeTables.HarvestTypes(LocalDb).Insert(harvestType);
             
             #endregion
             

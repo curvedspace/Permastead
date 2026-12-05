@@ -33,6 +33,10 @@ public partial class App : Application
             {
                 Log.Logger.Error("The local SQLite database could not be found or created.");
             }
+            else
+            {
+                MigrateLocalDatabase();
+            }
         }
         else
         {
@@ -52,6 +56,27 @@ public partial class App : Application
         
         // check for existance of config sub folders
         
+    }
+
+    /// <summary>
+    /// Applies any pending schema migrations to the local database. A failed migration is
+    /// rolled back and logged; the app continues on the last successfully applied version.
+    /// </summary>
+    private static void MigrateLocalDatabase()
+    {
+        try
+        {
+            var migrator = new DataAccess.Infrastructure.SqliteSchemaMigrator(
+                DataAccess.Infrastructure.DbConnectionFactories.Local,
+                DataAccess.Infrastructure.LocalSchemaMigrations.All);
+
+            var version = migrator.Migrate();
+            Log.Information("Local database schema version {Version}", version);
+        }
+        catch (System.Exception e)
+        {
+            Log.Error(e, "Local database schema migration failed");
+        }
     }
 
     public override void OnFrameworkInitializationCompleted()

@@ -1,5 +1,4 @@
-using DataAccess;
-using DataAccess.Local;
+using DataAccess.Infrastructure;
 using Models;
 
 namespace Services;
@@ -8,52 +7,16 @@ public class InventoryGroupService
 {
     public static List<InventoryGroup> GetAllInventoryGroups(ServiceMode mode)
     {
-        var myList = new List<InventoryGroup>();
-
-        if (mode == ServiceMode.Local)
-        {
-            myList = InventoryGroupRepository.GetAll(DataConnection.GetLocalDataSource());
-        }
-        else
-        {
-            myList = DataAccess.Server.InventoryGroupRepository.GetAll(DataConnection.GetServerConnectionString());
-        }
-
-        return myList;
+        return CodeTables.InventoryGroups(mode.Connections()).GetAll();
     }
-    
+
     public static bool CommitRecord(ServiceMode mode, InventoryGroup? group)
     {
-        bool rtnValue = false;
-        
-        if (group != null)
-        {
-            if (group.Id > 0)
-            {
-                if (mode == ServiceMode.Local)
-                {
-                    InventoryGroupRepository.Update(group);
-                }
-                else
-                {
-                    DataAccess.Server.InventoryGroupRepository.Update(group);
-                }
-            }
-            else
-            {
-                // insert new record
-                if (mode == ServiceMode.Local)
-                {
-                    InventoryGroupRepository.Insert(group);
-                }
-                else
-                {
-                    DataAccess.Server.InventoryGroupRepository.Insert(group);
-                }
-            }
-        }
+        if (group == null) return false;
 
-        return rtnValue;
+        var repository = CodeTables.InventoryGroups(mode.Connections());
+
+        // update existing records, insert new ones
+        return group.Id > 0 ? repository.Update(group) : repository.Insert(group);
     }
-    
 }

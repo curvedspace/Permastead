@@ -46,8 +46,7 @@ public class Program
     private static void ConfigureLogging()
     {
         // ~/.config/permastead/log.txt on Linux/macOS, %USERPROFILE%\.config\permastead\log.txt on Windows
-        var userFolder = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        var logFilename = Path.Combine(userFolder, ".config", "permastead", "log.txt");
+        var logFilename = DataAccess.AppPaths.LogFile;
 
         Log.Logger = new LoggerConfiguration()
             .Enrich.FromLogContext()

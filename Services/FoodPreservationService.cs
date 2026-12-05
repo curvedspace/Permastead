@@ -24,34 +24,12 @@ public class FoodPreservationService
     
     public static List<FoodPreservationType> GetAllPreservationTypes(ServiceMode mode)
     {
-        var items = new List<FoodPreservationType>();
-
-        if (mode == ServiceMode.Local)
-        {
-            items = DataAccess.Local.PreservationTypeRepository.GetAll(DataConnection.GetLocalDataSource());
-        }
-        else
-        {
-            items = DataAccess.Server.PreservationTypeRepository.GetAll(DataConnection.GetServerConnectionString());
-        }
-
-        return items;
+        return DataAccess.Infrastructure.CodeTables.PreservationTypes(mode.Connections()).GetAll();
     }
-    
+
     public static List<PreservationStatus> GetAllPreservationStatuses(ServiceMode mode)
     {
-        var items = new List<PreservationStatus>();
-
-        if (mode == ServiceMode.Local)
-        {
-            items = DataAccess.Local.PreservationStatusRepository.GetAll(DataConnection.GetLocalDataSource());
-        }
-        else
-        {
-            items = DataAccess.Server.PreservationStatusRepository.GetAll(DataConnection.GetServerConnectionString());
-        }
-
-        return items;
+        return DataAccess.Infrastructure.CodeTables.PreservationStatuses(mode.Connections()).GetAll();
     }
     
     public static bool CommitRecord(ServiceMode mode, FoodPreservation item)

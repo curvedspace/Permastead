@@ -378,11 +378,11 @@ public partial class PlantsViewModel : ViewModelBase
     public void CheckImageCoverage()
     {
         //check the image coverage
-        var userFolder = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var imagesFolder = DataAccess.AppPaths.PlantImagesFolder;
 
-        if (FileUtils.DirectoryExists(userFolder + @"/.config/permastead/images/plants", false) && TotalPlantsCount > 0)
+        if (Directory.Exists(imagesFolder) && TotalPlantsCount > 0)
         {
-            int count = Directory.GetFiles(userFolder + @"/.config/permastead/images/plants/").Length;
+            int count = Directory.GetFiles(imagesFolder).Length;
             ImageCoverage = 100.0 * ((double)count / (double)TotalPlantsCount);
         }
         else

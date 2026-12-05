@@ -120,18 +120,7 @@ public static class PlantingsService
     
     public static List<PlantingState> GetPlantingStates(ServiceMode mode)
     {
-        var states = new List<PlantingState>();
-
-        if (mode == ServiceMode.Local)
-        {
-            states = PlantingStateRepository.GetAll(DataConnection.GetLocalDataSource());
-        }
-        else
-        {
-            states = DataAccess.Server.PlantingStateRepository.GetAll(DataConnection.GetServerConnectionString());
-        }
-
-        return states;
+        return DataAccess.Infrastructure.CodeTables.PlantingStates(mode.Connections()).GetAll();
     }
     
     public static List<StarterType> GetStarterTypes(ServiceMode mode)
@@ -152,18 +141,7 @@ public static class PlantingsService
     
     public static List<Seasonality> GetSeasonalities(ServiceMode mode)
     {
-        var seasonalities = new List<Seasonality>();
-
-        if (mode == ServiceMode.Local)
-        {
-            seasonalities = SeasonalityRepository.GetAll(DataConnection.GetLocalDataSource());
-        }
-        else
-        {
-            seasonalities = DataAccess.Server.SeasonalityRepository.GetAll(DataConnection.GetServerConnectionString());
-        }
-
-        return seasonalities;
+        return DataAccess.Infrastructure.CodeTables.Seasonalities(mode.Connections()).GetAll();
     }
     
     public static List<SeedPacket> GetSeedPackets(ServiceMode mode, bool byPlant = true)
