@@ -26,11 +26,27 @@ jobs:
             8.0.x
             10.0.x
 
+      # ImageSharp 4 validates a license at build time: missing is a warning in Debug but an
+      # error in Release. The license file is not committed (see .gitignore), so CI writes it
+      # from the SIXLABORS_LICENSE repository secret. Secrets are unavailable to pull requests
+      # from forks, so those fall back to a Debug build, which still compiles and runs tests.
+      - name: Install SixLabors license
+        env:
+          SIXLABORS_LICENSE: ${{ secrets.SIXLABORS_LICENSE }}
+        run: |
+          if [ -n "$SIXLABORS_LICENSE" ]; then
+            printf '%s' "$SIXLABORS_LICENSE" > Permastead/sixlabors.lic
+            echo "BUILD_CONFIGURATION=Release" >> "$GITHUB_ENV"
+          else
+            echo "::warning::SIXLABORS_LICENSE secret not set; building in Debug configuration."
+            echo "BUILD_CONFIGURATION=Debug" >> "$GITHUB_ENV"
+          fi
+
       - name: Restore
         run: dotnet restore Permastead.sln
 
       - name: Build
-        run: dotnet build Permastead.sln --configuration Release --no-restore
+        run: dotnet build Permastead.sln --configuration "$BUILD_CONFIGURATION" --no-restore
 
       - name: Test
-        run: dotnet test UnitTests/UnitTests.csproj --configuration Release --no-build --verbosity normal
+        run: dotnet test UnitTests/UnitTests.csproj --configuration "$BUILD_CONFIGURATION" --no-build --verbosity normal
