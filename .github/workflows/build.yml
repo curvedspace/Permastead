@@ -1,0 +1,36 @@
+name: Build and test
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # SDK 10 builds the solution (global.json rolls forward to the latest major, matching
+      # local development); the .NET 8 runtime is needed to run the net8.0 test project.
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Restore
+        run: dotnet restore Permastead.sln
+
+      - name: Build
+        run: dotnet build Permastead.sln --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test UnitTests/UnitTests.csproj --configuration Release --no-build --verbosity normal

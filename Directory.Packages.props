@@ -1,0 +1,55 @@
+<Project>
+  <!--
+    Central package management: every NuGet version used in the solution lives here.
+    Project files list <PackageReference Include="..." /> without a Version.
+    https://learn.microsoft.com/nuget/consume-packages/central-package-management
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- Core Avalonia packages must stay on the same version. -->
+    <AvaloniaVersion>12.2.1</AvaloniaVersion>
+  </PropertyGroup>
+
+  <ItemGroup Label="Avalonia">
+    <PackageVersion Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageVersion Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
+    <PackageVersion Include="Avalonia.Fonts.Inter" Version="$(AvaloniaVersion)" />
+    <PackageVersion Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
+    <PackageVersion Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
+  </ItemGroup>
+
+  <ItemGroup Label="UI libraries">
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageVersion Include="Irihi.Ursa" Version="2.3.1" />
+    <PackageVersion Include="Irihi.Ursa.Themes.Semi" Version="2.3.1" />
+    <PackageVersion Include="LiveChartsCore.SkiaSharpView.Avalonia" Version="2.2.0" />
+    <PackageVersion Include="Material.Icons.Avalonia" Version="3.0.2" />
+    <PackageVersion Include="NodifyM.Avalonia" Version="12.0.0" />
+    <PackageVersion Include="ProDataGrid" Version="12.2.0.1" />
+    <PackageVersion Include="Semi.Avalonia" Version="12.1.0.2" />
+    <PackageVersion Include="Semi.Avalonia.ProDataGrid" Version="12.0.0.1" />
+    <PackageVersion Include="SixLabors.ImageSharp" Version="4.1.4" />
+    <PackageVersion Include="TreeDataGrid" Version="12.2.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Data and services">
+    <PackageVersion Include="Dapper" Version="2.1.100" />
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.10" />
+    <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageVersion Include="Nostr.Client" Version="2.1.0" />
+    <PackageVersion Include="Npgsql" Version="10.0.3" />
+  </ItemGroup>
+
+  <ItemGroup Label="Logging">
+    <PackageVersion Include="Serilog" Version="4.4.2" />
+    <PackageVersion Include="Serilog.Sinks.Console" Version="6.1.2" />
+    <PackageVersion Include="Serilog.Sinks.File" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Testing">
+    <PackageVersion Include="coverlet.collector" Version="10.1.1" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
+  </ItemGroup>
+</Project>

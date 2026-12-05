@@ -7,22 +7,16 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="Avalonia" Version="12.2.1" />
-      <PackageReference Include="Dapper" Version="2.1.100" />
-      <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.10" />
-      <PackageReference Include="Nostr.Client" Version="2.1.0" />
-      <PackageReference Include="Npgsql" Version="10.0.3" />
+      <PackageReference Include="Avalonia" />
+      <PackageReference Include="Dapper" />
+      <PackageReference Include="Microsoft.Data.Sqlite" />
+      <PackageReference Include="Nostr.Client" />
+      <PackageReference Include="Npgsql" />
     </ItemGroup>
 
     <ItemGroup>
       <ProjectReference Include="..\Common\Common.csproj" />
       <ProjectReference Include="..\Models\Models.csproj" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <Reference Include="System.Drawing.Common">
-        <HintPath>..\..\..\..\.nuget\packages\system.drawing.common\9.0.7\lib\netstandard2.0\System.Drawing.Common.dll</HintPath>
-      </Reference>
     </ItemGroup>
 
 </Project>

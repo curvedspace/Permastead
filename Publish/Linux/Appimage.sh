@@ -15,14 +15,16 @@ See the License for the specific language governing permissions and
 limitations under the License.
 '
 
-ORIGIN="$(pwd)"
-cd "../.."
-if [ -d "bin/Release/net8.0/publishLinux" ]
-then
-    rm -rf "bin/Release/net8.0/publishLinux"
-fi
-mkdir -p "bin/Release/net6.0/publishLinux"
-dotnet publish -r linux-x64 -c Release -p:SelfContained=True -o bin/Release/net8.0/publishLinux
+set -euo pipefail
+
+# Always run relative to this script's folder (Publish/Linux), wherever it is invoked from.
+ORIGIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$ORIGIN/../.."
+
+PUBLISH_DIR="bin/Release/net8.0/publishLinux"
+rm -rf "$PUBLISH_DIR"
+mkdir -p "$PUBLISH_DIR"
+dotnet publish Permastead.Desktop/Permastead.Desktop.csproj -r linux-x64 -c Release -p:SelfContained=True -o "$PUBLISH_DIR"
 cd "$ORIGIN"
 
 cd "Sources"
