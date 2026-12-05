@@ -1,5 +1,7 @@
 <Project>
   <PropertyGroup>
+    <!-- Single target framework for every project. -->
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <!-- Single source of truth for the app version. AssemblyVersion and FileVersion
          derive from it, and the publish scripts read it via `dotnet msbuild -getProperty:Version`. -->

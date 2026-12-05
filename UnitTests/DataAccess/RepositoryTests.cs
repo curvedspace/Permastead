@@ -482,5 +482,19 @@ public class RepositoryTests : IDisposable
         Assert.Contains(observations.GetSearchResults("edited"), r => r.Entity.Id == general.Id);
     }
 
+    [Fact]
+    public void DeleteDatabase_ThenRecreate_CanWrite()
+    {
+        // The app already has a pooled connection to the file (the constructor seeded data).
+        // Migrating server -> local deletes and recreates the file; without clearing the pool
+        // SQLite failed with "attempt to write a readonly database".
+        global::DataAccess.Local.HomesteaderRepository.DeleteDatabase(_db.Path);
+        Assert.False(System.IO.File.Exists(_db.Path));
+
+        global::DataAccess.Local.HomesteaderRepository.CreateSchema(_db.Connections);
+
+        Assert.True(new SettingsRepository(_db.Connections).Insert("HNAME", "Fresh start"));
+    }
+
     public void Dispose() => _db.Dispose();
 }

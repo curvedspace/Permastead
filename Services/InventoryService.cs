@@ -47,11 +47,11 @@ public static class InventoryService
         return MergeSorted(Repository(mode).GetAllTypes(), defaults);
     }
 
-    private static List<string> MergeSorted(List<string> list, IEnumerable<string> defaults)
+    private static List<string> MergeSorted(List<string> list, IEnumerable<string?> defaults)
     {
         foreach (var item in defaults)
         {
-            if (!list.Contains(item)) list.Add(item);
+            if (item != null && !list.Contains(item)) list.Add(item);
         }
 
         list.Sort();

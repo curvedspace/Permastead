@@ -21,7 +21,7 @@ set -euo pipefail
 ORIGIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ORIGIN/../.."
 
-PUBLISH_DIR="bin/Release/net8.0/publishLinux"
+PUBLISH_DIR="bin/Release/net10.0/publishLinux"
 rm -rf "$PUBLISH_DIR"
 mkdir -p "$PUBLISH_DIR"
 dotnet publish Permastead.Desktop/Permastead.Desktop.csproj -r linux-x64 -c Release -p:SelfContained=True -o "$PUBLISH_DIR"
@@ -34,7 +34,7 @@ chmod +x Sources/appimagetool-x86_64.AppImage
 
 APP_NAME="Permastead"
 APP_OUTPUT_PATH="Build"
-PUBLISH_OUTPUT_DIRECTORY="../../bin/Release/net8.0/publishLinux/."
+PUBLISH_OUTPUT_DIRECTORY="../../bin/Release/net10.0/publishLinux/."
 APP_TAR_NAME1="Permastead"
 APP_TAR_NAME2="linux_AppImage_x86_64"
 

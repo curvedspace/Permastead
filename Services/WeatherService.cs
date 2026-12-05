@@ -43,15 +43,10 @@ public class CityService : ICityService
 
         using var sr = new StreamReader(FilePath);
 
-        while (!sr.EndOfStream)
+        // ReadLineAsync returns null at the end of the file
+        string? line;
+        while ((line = await sr.ReadLineAsync()) is not null)
         {
-            var line = await sr.ReadLineAsync();
-
-            if (line is null)
-            {
-                throw new ArgumentNullException(nameof(line), "Error with reading line from file");
-            }
-
             var lines = line.Split(',');
 
             dictionary[(lines[cityNameKey], lines[idKey])] = City.Parse(line);

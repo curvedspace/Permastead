@@ -960,14 +960,7 @@ public static class DbMigrationService
         var exists = DataAccess.Local.HomesteaderRepository.DatabaseExists(false, false);
         if (exists)
         {
-            var expectedPath = DataAccess.DataConnection.GetDefaultDatabaseLocation();
-            var fi = new FileInfo(expectedPath);
-            
-            if (fi.Exists)
-            {
-                fi.Delete();
-            }
-            
+            DataAccess.Local.HomesteaderRepository.DeleteDatabase();
             DataAccess.Local.HomesteaderRepository.CreateDatabase(false);
         }
         

@@ -12,6 +12,22 @@ namespace DataAccess.Local
         private static Infrastructure.IDbConnectionFactory LocalDb => Infrastructure.DbConnectionFactories.Local;
 
         /// <summary>
+        /// Deletes the local database file, if there is one.
+        /// </summary>
+        /// <remarks>
+        /// Microsoft.Data.Sqlite pools connections, and a pooled connection keeps the old file open.
+        /// If the file is replaced underneath it, SQLite refuses to write ("attempt to write a readonly
+        /// database") on Linux/macOS, and the delete itself fails on Windows. Closing the pool first avoids both.
+        /// </remarks>
+        public static void DeleteDatabase(string? databaseFile = null)
+        {
+            SqliteConnection.ClearAllPools();
+
+            var file = new FileInfo(databaseFile ?? DataConnection.GetDefaultDatabaseLocation());
+            if (file.Exists) file.Delete();
+        }
+
+        /// <summary>
         /// Verifies the database either exists or can be created.
         /// </summary>
         /// <param name="forceReset">If true, forces a database recreation.</param>
