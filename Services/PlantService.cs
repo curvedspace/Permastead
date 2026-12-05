@@ -1,7 +1,7 @@
 ﻿using System.Runtime.InteropServices;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
-using DataAccess.Local;
+using DataAccess.Repositories;
 using DataAccess;
 
 using Models;
@@ -12,103 +12,36 @@ namespace Services
     {
         public static List<Plant> GetAllPlants(ServiceMode mode)
         {
-            var plants = new List<Plant>();
-
-            if (mode == ServiceMode.Local)
-            {
-                plants = PlantRepository.GetPlants(DataConnection.GetLocalDataSource());
-            }
-            else
-            {
-                plants = DataAccess.Server.PlantRepository.GetPlants(DataConnection.GetServerConnectionString());
-            }
-
-            return plants;
+            return new PlantRepository(mode.Connections()).GetPlants();
         }
 
         public static List<TagData> GetAllTags(ServiceMode mode)
         {
-            var tags = new List<TagData>();
-
-            if (mode == ServiceMode.Local)
-            {
-                tags = PlantRepository.GetAllTags(DataConnection.GetLocalDataSource());
-            }
-            else
-            {
-                tags = DataAccess.Server.PlantRepository.GetAllTags(DataConnection.GetServerConnectionString());
-            }
-
-            return tags;
+            return new PlantRepository(mode.Connections()).GetAllTags();
         }
         
         public static Plant GetPlantFromId(ServiceMode mode, long id) 
         {
-            var plant = new Plant();
-
-            if (mode == ServiceMode.Local)
-            {
-                plant = PlantRepository.GetPlantFromId(DataConnection.GetLocalDataSource(), id);
-            }
-            else
-            {
-                plant = DataAccess.Server.PlantRepository.GetPlantFromId(DataConnection.GetServerConnectionString(), id);
-            }
-
-            return plant;
+            return new PlantRepository(mode.Connections()).GetPlantFromId(id);
         }
         
         public static bool CommitRecord(ServiceMode serviceMode, Plant? plant)
         {
-            bool rtnValue = false;
-        
-            if (plant != null)
-            {
-                if (plant.Id > 0)
-                {
-                    if (serviceMode == ServiceMode.Local)
-                        PlantRepository.Update(plant);
-                    else
-                    {
-                        DataAccess.Server.PlantRepository.Update(plant);
-                    }
-                }
-                else
-                {
-                    // insert new record
-                    if (serviceMode == ServiceMode.Local)
-                        PlantRepository.Insert(plant);
-                    else
-                    {
-                        DataAccess.Server.PlantRepository.Insert(plant);
-                    }
-                }
-            }
+            if (plant == null) return false;
 
-            return rtnValue;
+            var repository = new PlantRepository(serviceMode.Connections());
+
+            // update existing records, insert new ones
+            return plant.Id > 0 ? repository.Update(plant) : repository.Insert(plant);
         }
 
         public static bool DeleteRecord(ServiceMode serviceMode, Plant? plant)
         {
-            if (plant != null)
-            {
-                
-                if (serviceMode == ServiceMode.Local)
-                {
-                    plant.EndDate = DateTime.Now;
-                    return CommitRecord(serviceMode, plant);
-                }
-                else
-                {
-                    plant.EndDate = DateTime.Now;
-                    return CommitRecord(serviceMode, plant);
-                }
-            }
-            else
-            {
-                return false;
-            }
-            
+            if (plant == null) return false;
+
+            // soft delete: the plant stays in the database but is no longer listed
+            plant.EndDate = DateTime.Now;
+            return CommitRecord(serviceMode, plant);
         }
 
         public static Bitmap GetPlantImage(Plant? plant)

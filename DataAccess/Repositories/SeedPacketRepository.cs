@@ -2,41 +2,61 @@ using Dapper;
 
 using Models;
 
-using Microsoft.Data.Sqlite;
+using DataAccess.Infrastructure;
 
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Text;
 
-namespace DataAccess.Local;
+namespace DataAccess.Repositories;
 
 public class SeedPacketRepository
 {
-    public static SeedPacket? GetFromId(string connectionString, long id)
+    private readonly IDbConnectionFactory _db;
+
+    public SeedPacketRepository(IDbConnectionFactory db) => _db = db;
+
+    /// <summary>
+    /// Ids of the seed packets used by at least one planting that hasn't ended yet.
+    /// </summary>
+    public HashSet<long> GetActivelyPlantedPacketIds()
+    {
+        using IDbConnection connection = _db.CreateConnection();
+
+        return connection.Query<long>(
+            "SELECT DISTINCT p.SeedPacketId FROM Planting p WHERE p.SeedPacketId IS NOT NULL AND p.EndDate > @today",
+            new { today = DateTime.Today }).ToHashSet();
+    }
+
+    // Exchange is an INTEGER 0/1 in SQLite and a BOOLEAN in PostgreSQL.
+    private static bool ReadFlag(object value) => value != DBNull.Value && Convert.ToBoolean(value);
+
+    public SeedPacket? GetFromId(long id)
     {
         try
         {
             SeedPacket packet = new SeedPacket();
             
             //get current plantings
-            var currentPackets = PlantingsRepository.GetAllActivePlantingIds(connectionString);
+            var currentPackets = GetActivelyPlantedPacketIds();
             
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 string sqlQuery =
                     "SELECT sp.Id, sp.Description, sp.Instructions, sp.DaysToHarvest, sp.CreationDate, sp.StartDate, sp.EndDate," +
                     "v.Id, v.Code, v.Description, p.Id, p.FirstName, p.LastName, p2.Id, p2.Code, p2.Description, sp.Code, sp.Generations, " +
                     "s.Id, s.Code, s.Description, sp.Species, sp.PacketCount, sp.Exchange, st.Id, st.Code, st.Description " +
                     "FROM SeedPacket sp, Vendor v, Person p, Plant p2, Seasonality s, StarterType st " +
-                    "WHERE sp.PlantId = p2.Id AND sp.VendorId = v.Id AND sp.AuthorId = p.Id AND s.Id = sp.SeasonalityId AND sp.Id = @id";
+                    "WHERE sp.PlantId = p2.Id AND sp.VendorId = v.Id AND sp.AuthorId = p.Id AND s.Id = sp.SeasonalityId " + 
+                    "AND sp.StarterTypeId = st.Id AND sp.Id = @id";
                 
                 connection.Open();
 
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sqlQuery;
-                    command.Parameters.Add(new SqliteParameter("@id", id));
+                    command.AddParameter("@id", id);
                     
                     var dr = command.ExecuteReader();
 
@@ -74,14 +94,14 @@ public class SeedPacketRepository
 
                         packet.Species = dr[21].ToString();
                         
-                        packet.IsPlanted = currentPackets.Contains(packet.Id);
-                        
                         packet.PacketCount = Convert.ToInt64(dr[22].ToString());
-                        packet.Exchange =  Convert.ToBoolean(Convert.ToInt32(dr[23].ToString()));
+                        packet.Exchange = ReadFlag(dr[23]);
                         
                         packet.StarterType!.Id = Convert.ToInt64(dr[24].ToString());
                         packet.StarterType.Code = dr[25].ToString();
                         packet.StarterType.Description = dr[26].ToString();
+                        
+                        packet.IsPlanted = currentPackets.Contains(packet.Id);
                         
                     }
                 }
@@ -95,11 +115,11 @@ public class SeedPacketRepository
         }
     }
 
-    public static bool Insert(SeedPacket seedPacket)
+    public bool Insert(SeedPacket seedPacket)
     {
         try
         {
-            using (IDbConnection db = new SqliteConnection(DataConnection.GetLocalDataSource()))
+            using (IDbConnection db = _db.CreateConnection())
             {
                 string sqlQuery = "INSERT INTO SeedPacket (Code, Description, Instructions, DaysToHarvest, CreationDate, StartDate, EndDate, PlantId, VendorId, AuthorId, Generations, SeasonalityId, Species, PacketCount, Exchange, StarterTypeId) " +
                                   "VALUES(@Code, @Description, @Instructions, @DaysToHarvest, CURRENT_DATE, @StartDate, @EndDate, @PlantId, @VendorId, @AuthorId, @Generations, @SeasonalityId, @Species, @PacketCount, @Exchange, @StarterTypeId);";
@@ -113,11 +133,11 @@ public class SeedPacketRepository
         }
     }
 
-    public static bool Update(SeedPacket seedPacket)
+    public bool Update(SeedPacket seedPacket)
     {
         try
         {
-            using (IDbConnection db = new SqliteConnection(DataConnection.GetLocalDataSource()))
+            using (IDbConnection db = _db.CreateConnection())
             {
                 string sqlQuery = "UPDATE SeedPacket SET Code = @Code, Description = @Description, " +
                     "Instructions = @Instructions, DaysToHarvest = @DaysToHarvest, StartDate = @StartDate, " +
@@ -134,21 +154,21 @@ public class SeedPacketRepository
         }
     }
 
-    public static List<SeedPacket> GetAllByPlant(string connectionString)
+    public List<SeedPacket> GetAllByPlant()
     {
         var packets = new List<SeedPacket>();
         SeedPacket packet;
 
         //get current plantings
-        var currentPackets = PlantingsRepository.GetAllActivePlantingIds(connectionString);
+        var currentPackets = GetActivelyPlantedPacketIds();
 
         string sqlQuery = "SELECT sp.Id, sp.Description, sp.Instructions, sp.DaysToHarvest, sp.CreationDate, sp.StartDate, sp.EndDate," +
                     "v.Id, v.Code, v.Description, p.Id, p.FirstName, p.LastName, p2.Id, p2.Code, p2.Description, sp.Code, sp.Generations, " +
                     "s.Id, s.Code, s.Description, sp.Species, sp.PacketCount, sp.Exchange, st.Id, st.Code, st.Description " +
                     "FROM SeedPacket sp, Vendor v, Person p, Plant p2, Seasonality s, StarterType st " +
-                    "WHERE sp.PlantId = p2.Id AND sp.VendorId = v.Id AND s.Id = sp.SeasonalityId AND sp.StarterTypeId = st.Id AND sp.AuthorId = p.Id ORDER BY p2.Description";
+                    "WHERE sp.PlantId = p2.Id AND sp.VendorId = v.Id AND s.Id = sp.SeasonalityId AND sp.AuthorId = p.Id AND sp.StarterTypeId = st.Id AND s.Id = sp.SeasonalityId ORDER BY p2.Description";
 
-        using (IDbConnection connection = new SqliteConnection(connectionString))
+        using (IDbConnection connection = _db.CreateConnection())
         {
             connection.Open();
 
@@ -194,11 +214,12 @@ public class SeedPacketRepository
                     packet.Species = dr[21].ToString();
                     
                     packet.PacketCount = Convert.ToInt64(dr[22].ToString());
-                    packet.Exchange =  Convert.ToBoolean(Convert.ToInt32(dr[23].ToString()));
+                    packet.Exchange = ReadFlag(dr[23]);
                     
                     packet.StarterType!.Id = Convert.ToInt64(dr[24].ToString());
                     packet.StarterType.Code = dr[25].ToString();
                     packet.StarterType.Description = dr[26].ToString();
+
 
                     packets.Add(packet);
                 }
@@ -208,31 +229,31 @@ public class SeedPacketRepository
         return packets;
     }
 
-    public static List<SeedPacket> GetAllForPlant(string connectionString, long plantId)
+    public List<SeedPacket> GetAllForPlant(long plantId)
     {
         var packets = new List<SeedPacket>();
         SeedPacket packet;
 
         //get current plantings
-        var currentPackets = PlantingsRepository.GetAllActivePlantingIds(connectionString);
+        var currentPackets = GetActivelyPlantedPacketIds();
 
         string sqlQuery = "SELECT sp.Id, sp.Description, sp.Instructions, sp.DaysToHarvest, sp.CreationDate, sp.StartDate, sp.EndDate," +
                     "v.Id, v.Code, v.Description, p.Id, p.FirstName, p.LastName, p2.Id, p2.Code, p2.Description, sp.Code, sp.Generations, " +
                     "s.Id, s.Code, s.Description, sp.Species, sp.PacketCount, sp.Exchange, st.Id, st.Code, st.Description " +
                     "FROM SeedPacket sp, Vendor v, Person p, Plant p2, Seasonality s, StarterType st " +
-                    "WHERE sp.PlantId = p2.Id AND sp.VendorId = v.Id AND s.Id = sp.SeasonalityId AND sp.AuthorId = p.Id " + 
+                    "WHERE sp.PlantId = p2.Id AND sp.VendorId = v.Id AND s.Id = sp.SeasonalityId AND sp.AuthorId = p.Id AND s.Id = sp.SeasonalityId " + 
                     "AND sp.StarterTypeId = st.Id AND sp.PlantId = @id " +
                     "AND sp.EndDate >= CURRENT_DATE " +
                     "ORDER BY p2.Description";
 
-        using (IDbConnection connection = new SqliteConnection(connectionString))
+        using (IDbConnection connection = _db.CreateConnection())
         {
             connection.Open();
 
             using (IDbCommand command = connection.CreateCommand())
             {
                 command.CommandText = sqlQuery;
-                command.Parameters.Add(new SqliteParameter("@id", plantId));
+                command.AddParameter("@id", plantId);
                 var dr = command.ExecuteReader();
 
                 while (dr.Read())
@@ -271,11 +292,12 @@ public class SeedPacketRepository
                     packet.Species = dr[21].ToString();
                     
                     packet.PacketCount = Convert.ToInt64(dr[22].ToString());
-                    packet.Exchange =  Convert.ToBoolean(Convert.ToInt32(dr[23].ToString()));
+                    packet.Exchange = ReadFlag(dr[23]);
                     
                     packet.StarterType!.Id = Convert.ToInt64(dr[24].ToString());
                     packet.StarterType.Code = dr[25].ToString();
                     packet.StarterType.Description = dr[26].ToString();
+
 
                     packets.Add(packet);
                 }
@@ -285,21 +307,21 @@ public class SeedPacketRepository
         return packets;
     }
     
-    public static List<SeedPacket> GetAllByDescription(string connectionString)
+    public List<SeedPacket> GetAllByDescription()
     {
         var packets = new List<SeedPacket>();
         SeedPacket packet;
 
         //get current plantings
-        var currentPackets = PlantingsRepository.GetAllActivePlantingIds(connectionString);
+        var currentPackets = GetActivelyPlantedPacketIds();
 
         string sqlQuery = "SELECT sp.Id, sp.Description, sp.Instructions, sp.DaysToHarvest, sp.CreationDate, sp.StartDate, sp.EndDate," +
                     "v.Id, v.Code, v.Description, p.Id, p.FirstName, p.LastName, p2.Id, p2.Code, p2.Description, sp.Code, sp.Generations, " +
                     "s.Id, s.Code, s.Description, sp.Species, sp.PacketCount, sp.Exchange, st.Id, st.Code, st.Description " +
                     "FROM SeedPacket sp, Vendor v, Person p, Plant p2, Seasonality s, StarterType st " +
-                    "WHERE sp.PlantId = p2.Id AND sp.VendorId = v.Id AND s.Id = sp.SeasonalityId AND sp.AuthorId = p.Id ORDER BY sp.Description";
+                    "WHERE sp.PlantId = p2.Id AND sp.VendorId = v.Id AND s.Id = sp.SeasonalityId AND sp.AuthorId = p.Id AND sp.StarterTypeId = st.Id AND s.Id = sp.SeasonalityId ORDER BY sp.Description";
 
-        using (IDbConnection connection = new SqliteConnection(connectionString))
+        using (IDbConnection connection = _db.CreateConnection())
         {
             connection.Open();
 
@@ -341,14 +363,14 @@ public class SeedPacketRepository
 
                     packet.Species = dr[21].ToString();
                     
-                    packet.IsPlanted = currentPackets.Contains(packet.Id);
-                    
                     packet.PacketCount = Convert.ToInt64(dr[22].ToString());
-                    packet.Exchange =  Convert.ToBoolean(Convert.ToInt32(dr[23].ToString()));
+                    packet.Exchange = ReadFlag(dr[23]);
                     
                     packet.StarterType!.Id = Convert.ToInt64(dr[24].ToString());
                     packet.StarterType.Code = dr[25].ToString();
                     packet.StarterType.Description = dr[26].ToString();
+                    
+                    packet.IsPlanted = currentPackets.Contains(packet.Id);
 
                     packets.Add(packet);
                 }
@@ -358,24 +380,24 @@ public class SeedPacketRepository
         return packets;
     }
     
-    public static bool InsertSeedPacketObservation(string connectionString, SeedPacketObservation spObs)
+    public bool InsertSeedPacketObservation(SeedPacketObservation spObs)
     {
         var rtnValue = false;
 
         var sql = "INSERT INTO SeedPacketObservation (SeedPacketId, Comment, CreationDate, StartDate, EndDate, CommentTypeId, AuthorId) " +
-                  "VALUES($seedPacketId, $comment, CURRENT_DATE, CURRENT_DATE, '9999-12-31', $commentTypeId, $authorId) ";
+                  "VALUES(:seedPacketId, :comment, CURRENT_DATE, CURRENT_DATE, '9999-12-31', :commentTypeId, :authorId) ";
 
-        using (var connection = new SqliteConnection(connectionString))
+        using (var connection = _db.CreateConnection())
         {
             connection.Open();
 
-            using (var command = connection.CreateCommand())
+            using (IDbCommand command = connection.CreateCommand())
             {
                 command.CommandText = sql;
-                command.Parameters.AddWithValue("$seedPacketId", spObs.SeedPacketId);
-                command.Parameters.AddWithValue("$comment", spObs.Comment);
-                command.Parameters.AddWithValue("$commentTypeId", spObs.CommentType!.Id);
-                command.Parameters.AddWithValue("$authorId", spObs.Author!.Id);
+                command.AddParameter(":seedPacketId", spObs.SeedPacketId);
+                command.AddParameter(":comment", spObs.Comment);
+                command.AddParameter(":commentTypeId", spObs.CommentType!.Id);
+                command.AddParameter(":authorId", spObs.Author!.Id);
 
                 rtnValue = (command.ExecuteNonQuery() == 1);
             }
@@ -383,23 +405,23 @@ public class SeedPacketRepository
 
         return rtnValue;
     }
-    
-    public static bool UpdateSeedPacketObservation(string connectionString, Observation obs)
+
+    public bool UpdateSeedPacketObservation(Observation obs)
     {
         var rtnValue = false;
 
         var sql = "UPDATE SeedPacketObservation SET Comment = @Comment  " +
                   "WHERE  id = @Id; ";
 
-        using (var connection = new SqliteConnection(connectionString))
+        using (var connection = _db.CreateConnection())
         {
             connection.Open();
 
-            using (var command = connection.CreateCommand())
+            using (IDbCommand command = connection.CreateCommand())
             {
                 command.CommandText = sql;
-                command.Parameters.AddWithValue(":id", obs.Id);
-                command.Parameters.AddWithValue(":comment", obs.Comment);
+                command.AddParameter(":id", obs.Id);
+                command.AddParameter(":comment", obs.Comment);
 
                 rtnValue = (command.ExecuteNonQuery() == 1);
             }
@@ -407,8 +429,8 @@ public class SeedPacketRepository
 
         return rtnValue;
     }
-
-    public static List<SeedPacketObservation> GetAllObservationsForSeedPacket(string connectionString, long plantingId)
+    
+    public List<SeedPacketObservation> GetAllObservationsForSeedPacket(long plantingId)
     {
         {
             var myObs = new List<SeedPacketObservation>();
@@ -421,14 +443,14 @@ public class SeedPacketRepository
                       "AND o.SeedPacketId = @Id " +
                       "AND p.Id = o.AuthorId ORDER BY o.Id DESC";
 
-            using (SqliteConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
-                using (SqliteCommand command = connection.CreateCommand())
+                using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
-                    command.Parameters.AddWithValue("@Id", plantingId);
+                    command.AddParameter("@Id", plantingId);
                     
                     var dr = command.ExecuteReader();
 
@@ -464,7 +486,7 @@ public class SeedPacketRepository
         }
     }
     
-    public static List<SeedPacketObservation> GetAllSeedPacketObservations(string connectionString)
+    public List<SeedPacketObservation> GetAllSeedPacketObservations()
     {
         {
             var myObs = new List<SeedPacketObservation>();
@@ -477,11 +499,11 @@ public class SeedPacketRepository
                       "AND o.SeedPacketId = sp.Id " +
                       "AND p.Id = o.AuthorId ORDER BY o.Id DESC";
 
-            using (SqliteConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
-                using (SqliteCommand command = connection.CreateCommand())
+                using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
                     
@@ -520,7 +542,7 @@ public class SeedPacketRepository
         }
     }
     
-    public static Observation GetObservationById(string connectionString, long id)
+    public Observation GetObservationById(long id)
     {
         Observation o = null;
 
@@ -531,14 +553,14 @@ public class SeedPacketRepository
                   "AND o.Id = @id " +
                   "AND p.Id = o.AuthorId ";
 
-        using (IDbConnection connection = new SqliteConnection(connectionString))
+        using (IDbConnection connection = _db.CreateConnection())
         {
             connection.Open();
 
             using (IDbCommand command = connection.CreateCommand())
             {
                 command.CommandText = sql;
-                command.Parameters.Add(new SqliteParameter("@id", id));
+                command.AddParameter("@id", id);
                 var dr = command.ExecuteReader();
 
                 while (dr.Read())
@@ -561,11 +583,11 @@ public class SeedPacketRepository
 
                     o.Id = Convert.ToInt64(dr[9].ToString());
                     o.AsOfDate = o.CreationDate;
-
+                    
                 }
             }
         }
-
+        
         return o;
     }
 }

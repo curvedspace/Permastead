@@ -227,5 +227,101 @@ public class RepositoryTests : IDisposable
         }
     }
 
+    private static Plant NewPlant(string code, string description) => new()
+    {
+        Code = code, Description = description, Comment = "Grows well", Family = "", Url = "", Tags = "veg",
+        StartDate = DateTime.Today, EndDate = DateTime.MaxValue, Author = new Person { Id = 1 },
+    };
+
+    [Fact]
+    public void Plants_InsertUpdateSearchAndTags()
+    {
+        var plants = new PlantRepository(_db.Connections);
+        Assert.True(plants.Insert(NewPlant("KALE", "Kale")));
+
+        var saved = Assert.Single(plants.GetPlants());
+        saved.Comment = "Frost hardy";
+        Assert.True(plants.Update(saved));
+
+        Assert.Equal("Frost hardy", plants.GetPlantFromId(saved.Id).Comment);
+        Assert.Single(plants.GetSearchResults("frost"));
+        Assert.Contains(plants.GetAllTags(), t => t.TagText == "veg");
+    }
+
+    [Fact]
+    public void Plants_DeletedToday_DisappearsImmediately()
+    {
+        var plants = new PlantRepository(_db.Connections);
+        Assert.True(plants.Insert(NewPlant("KALE", "Kale")));
+        Assert.True(plants.Insert(NewPlant("LEEK", "Leek")));
+
+        // what PlantService.DeleteRecord does
+        var kale = plants.GetPlants().Single(p => p.Code == "KALE");
+        kale.EndDate = DateTime.Now;
+        Assert.True(plants.Update(kale));
+
+        Assert.Equal("Leek", Assert.Single(plants.GetPlants()).Description);
+        Assert.Empty(plants.GetSearchResults("kale"));
+    }
+
+    [Fact]
+    public void Plants_WithStarters_OnlyListsPlantsWithCurrentSeedPackets()
+    {
+        var plants = new PlantRepository(_db.Connections);
+        Assert.True(plants.Insert(NewPlant("KALE", "Kale")));
+        Assert.True(plants.Insert(NewPlant("LEEK", "Leek")));
+        var kale = plants.GetPlants().Single(p => p.Code == "KALE");
+
+        using (var connection = _db.Connections.CreateConnection())
+            connection.Execute("INSERT INTO SeedPacket (Description, PlantId, StartDate, EndDate) VALUES ('Kale seeds', @PlantId, @Today, @Later)",
+                new { PlantId = kale.Id, Today = DateTime.Today, Later = DateTime.Today.AddYears(1) });
+
+        Assert.Equal("Kale", Assert.Single(plants.GetPlantsWithStarters()).Description);
+    }
+
+    [Fact]
+    public void SeedPackets_ListedOnceWithCorrectStarterTypeExchangeAndPlantedFlag()
+    {
+        var plants = new PlantRepository(_db.Connections);
+        Assert.True(plants.Insert(NewPlant("KALE", "Kale")));
+        var kale = Assert.Single(plants.GetPlants());
+
+        using (var connection = _db.Connections.CreateConnection())
+            connection.Execute(
+                "INSERT INTO Vendor (Id, Code, Description, StartDate) VALUES (1, 'V', 'Seed Co', CURRENT_DATE);" +
+                "INSERT INTO Seasonality (Id, Code, Description, StartDate) VALUES (1, 'A', 'Annual', CURRENT_DATE);" +
+                // several starter types: queries missing the StarterType join returned one row per type
+                "INSERT INTO StarterType (Id, Code, Description, StartDate) VALUES (1, 'SEED', 'Seed', CURRENT_DATE);" +
+                "INSERT INTO StarterType (Id, Code, Description, StartDate) VALUES (2, 'CUT', 'Cutting', CURRENT_DATE);" +
+                "INSERT INTO StarterType (Id, Code, Description, StartDate) VALUES (3, 'BULB', 'Bulb', CURRENT_DATE);");
+
+        var packets = new SeedPacketRepository(_db.Connections);
+        var packet = new SeedPacket { Code = "KALE1", Description = "Kale seeds", Exchange = true, Author = new Person { Id = 1 } };
+        packet.Plant = kale;
+        packet.Vendor.Id = 1;
+        packet.Seasonality!.Id = 1;
+        packet.StarterType!.Id = 2;
+        Assert.True(packets.Insert(packet));
+
+        var byDescription = Assert.Single(packets.GetAllByDescription());
+        Assert.Single(packets.GetAllByPlant());
+        Assert.Single(packets.GetAllForPlant(kale.Id));
+        Assert.True(byDescription.Exchange);
+        Assert.False(byDescription.IsPlanted);
+
+        var fromId = packets.GetFromId(byDescription.Id)!;
+        Assert.Equal("Cutting", fromId.StarterType!.Description);
+
+        using (var connection = _db.Connections.CreateConnection())
+            connection.Execute("INSERT INTO Planting (Description, SeedPacketId, StartDate, EndDate) VALUES ('Kale row', @Id, @Today, @Later)",
+                new { byDescription.Id, Today = DateTime.Today, Later = DateTime.Today.AddMonths(3) });
+
+        Assert.True(Assert.Single(packets.GetAllByDescription()).IsPlanted);
+
+        var obs = new SeedPacketObservation { SeedPacket = fromId, Comment = "Good germination", CommentType = new CommentType { Id = 8 }, Author = new Person { Id = 1 } };
+        Assert.True(packets.InsertSeedPacketObservation(obs));
+        Assert.Equal("Good germination", Assert.Single(packets.GetAllObservationsForSeedPacket(fromId.Id)).Comment);
+    }
+
     public void Dispose() => _db.Dispose();
 }

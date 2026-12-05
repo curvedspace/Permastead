@@ -211,7 +211,7 @@ namespace Services
                             rtnValue = PersonRepository.UpdatePersonObservation(DataConnection.GetLocalDataSource(), obs);
                             break;
                         case 6: //seeds
-                            rtnValue = SeedPacketRepository.UpdateSeedPacketObservation(DataConnection.GetLocalDataSource(), obs);
+                            rtnValue = new DataAccess.Repositories.SeedPacketRepository(mode.Connections()).UpdateSeedPacketObservation(obs);
                             break;
                         case 7: //planting
                             rtnValue = PlantingsRepository.UpdatePlantingObservation(DataConnection.GetLocalDataSource(), obs);
@@ -247,7 +247,7 @@ namespace Services
                                 rtnValue = DataAccess.Server.PersonRepository.UpdatePersonObservation(DataConnection.GetServerDataSource(), obs);
                                 break;
                             case 6: //seeds
-                                rtnValue = DataAccess.Server.SeedPacketRepository.UpdateSeedPacketObservation(DataConnection.GetServerDataSource(), obs);
+                                rtnValue = new DataAccess.Repositories.SeedPacketRepository(mode.Connections()).UpdateSeedPacketObservation(obs);
                                 break;
                             case 7: //planting
                                 rtnValue = DataAccess.Server.PlantingsRepository.UpdatePlantingObservation(DataConnection.GetServerDataSource(), obs);
@@ -363,7 +363,7 @@ namespace Services
                         obs = InventoryRepository.GetObservationById(DataConnection.GetLocalDataSource(), id);
                         break;
                     case "Seeds":
-                        obs = SeedPacketRepository.GetObservationById(DataConnection.GetLocalDataSource(), id);
+                        obs = new DataAccess.Repositories.SeedPacketRepository(mode.Connections()).GetObservationById(id);
                         break;
                     default:
                     {
@@ -392,7 +392,7 @@ namespace Services
                         obs = DataAccess.Server.InventoryRepository.GetObservationById(DataConnection.GetServerConnectionString(),id); 
                         break;
                     case "Seeds":
-                        obs = DataAccess.Server.SeedPacketRepository.GetObservationById(DataConnection.GetServerConnectionString(),id); 
+                        obs = new DataAccess.Repositories.SeedPacketRepository(mode.Connections()).GetObservationById(id); 
                         break;
                     default:
                     {

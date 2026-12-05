@@ -26,14 +26,7 @@ public class FinderService
             items.AddRange(new DataAccess.Repositories.ToDoRepository(mode.Connections()).GetSearchResults(searchText));
             
             //now plants
-            if (mode == ServiceMode.Local)
-            {
-                items.AddRange(DataAccess.Local.PlantRepository.GetSearchResults(DataConnection.GetLocalDataSource(),  searchText));
-            }
-            else
-            {
-                items.AddRange(DataAccess.Server.PlantRepository.GetSearchResults(DataConnection.GetServerConnectionString(),  searchText));
-            }
+            items.AddRange(new DataAccess.Repositories.PlantRepository(mode.Connections()).GetSearchResults(searchText));
             
             //now inventory
             if (mode == ServiceMode.Local)

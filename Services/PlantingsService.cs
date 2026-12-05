@@ -56,18 +56,7 @@ public static class PlantingsService
     
     public static SeedPacket GetSeedPacketFromId(ServiceMode mode, long id) 
     {
-        var sp = new SeedPacket();
-
-        if (mode == ServiceMode.Local)
-        {
-            sp = SeedPacketRepository.GetFromId(DataConnection.GetLocalDataSource(), id);
-        }
-        else
-        {
-            sp = DataAccess.Server.SeedPacketRepository.GetFromId(DataConnection.GetServerConnectionString(), id);
-        }
-
-        return sp;
+        return new DataAccess.Repositories.SeedPacketRepository(mode.Connections()).GetFromId(id);
     }
     
     public static List<GardenBed> GetGardenBeds(ServiceMode mode)
@@ -110,56 +99,16 @@ public static class PlantingsService
     
     public static List<SeedPacket> GetSeedPackets(ServiceMode mode, bool byPlant = true)
     {
-        var seedPackets = new List<SeedPacket>();
+        var repository = new DataAccess.Repositories.SeedPacketRepository(mode.Connections());
 
-        if (mode == ServiceMode.Local)
-        {
-            if (byPlant)
-                seedPackets = SeedPacketRepository.GetAllByPlant(DataConnection.GetLocalDataSource());
-            else
-                seedPackets = SeedPacketRepository.GetAllByDescription(DataConnection.GetLocalDataSource());
-        }
-        else
-        {
-            if (byPlant)
-                seedPackets = DataAccess.Server.SeedPacketRepository.GetAllByPlant(DataConnection.GetServerConnectionString());
-            else
-                seedPackets = DataAccess.Server.SeedPacketRepository.GetAllByDescription(DataConnection.GetServerConnectionString());
-        }
-
-        return seedPackets;
+        return byPlant ? repository.GetAllByPlant() : repository.GetAllByDescription();
     }
     
     public static List<Plant> GetPlants(ServiceMode mode, bool withStartersOnly = false)
     {
-        var plants = new List<Plant>();
+        var repository = new DataAccess.Repositories.PlantRepository(mode.Connections());
 
-        if (mode == ServiceMode.Local)
-        {
-            if (withStartersOnly)
-            {
-                plants = PlantRepository.GetPlantsWithStarters(DataConnection.GetLocalDataSource());
-            }
-            else
-            {
-                plants = PlantRepository.GetPlants(DataConnection.GetLocalDataSource());
-            }
-           
-        }
-        else
-        {
-            if (withStartersOnly)
-            {
-                plants = DataAccess.Server.PlantRepository.GetPlantsWithStarters(DataConnection.GetServerConnectionString());
-            }
-            else
-            {
-                plants = DataAccess.Server.PlantRepository.GetPlants(DataConnection.GetServerConnectionString());
-            }
-            
-        }
-
-        return plants;
+        return withStartersOnly ? repository.GetPlantsWithStarters() : repository.GetPlants();
     }
 
     public static List<PlantingObservation> GetObservationsForPlanting(ServiceMode mode, long id)
@@ -222,34 +171,12 @@ public static class PlantingsService
     
     public static List<SeedPacketObservation> GetSeedPacketObservations(ServiceMode mode)
     {
-        var obs = new List<SeedPacketObservation>();
-
-        if (mode == ServiceMode.Local)
-        {
-            obs = SeedPacketRepository.GetAllSeedPacketObservations(DataConnection.GetLocalDataSource());
-        }
-        else
-        {
-            obs = DataAccess.Server.SeedPacketRepository.GetAllSeedPacketObservations(DataConnection.GetServerConnectionString());
-        }
-
-        return obs;
+        return new DataAccess.Repositories.SeedPacketRepository(mode.Connections()).GetAllSeedPacketObservations();
     }
     
     public static List<SeedPacket> GetSeedPacketForPlant(ServiceMode mode, long plantId)
     {
-        var obs = new List<SeedPacket>();
-
-        if (mode == ServiceMode.Local)
-        {
-            obs = SeedPacketRepository.GetAllForPlant(DataConnection.GetLocalDataSource(), plantId);
-        }
-        else
-        {
-            obs = DataAccess.Server.SeedPacketRepository.GetAllForPlant(DataConnection.GetServerConnectionString(), plantId);
-        }
-
-        return obs;
+        return new DataAccess.Repositories.SeedPacketRepository(mode.Connections()).GetAllForPlant(plantId);
     }
     
     public static List<Planting> GetPlantingsForPlant(ServiceMode mode, long plantId)
