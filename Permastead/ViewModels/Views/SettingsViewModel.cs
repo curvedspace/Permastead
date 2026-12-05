@@ -12,7 +12,6 @@ using Common;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DataAccess;
-using DataAccess.Local;
 using Models;
 using Services;
 using Ursa.Controls;

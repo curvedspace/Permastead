@@ -1,6 +1,5 @@
 using System.Data.Common;
 using DataAccess;
-using DataAccess.Local;
 using Models;
 using Serilog;
 using Serilog.Core;
@@ -394,17 +393,6 @@ public static class ScoreBoardService
 
     public static int GetEarliestRecordYear(ServiceMode mode)
     {
-        DateTime earliestDate;
-        
-        if (mode == ServiceMode.Local)
-        {
-            earliestDate = ObservationRepository.GetEarliestObservationDate(DataConnection.GetLocalDataSource());
-        }
-        else
-        {
-            earliestDate = DataAccess.Server.ObservationRepository.GetEarliestObservationDate(DataConnection.GetServerConnectionString());
-        }
-
-        return earliestDate.Year;
+        return new DataAccess.Repositories.ObservationRepository(mode.Connections()).GetEarliestObservationDate().Year;
     }
 }

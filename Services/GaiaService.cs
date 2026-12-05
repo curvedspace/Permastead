@@ -99,18 +99,7 @@ public class GaiaService
 
     public StringBuilder GetSearchResults(string inputString, ServiceMode mode) 
     {
-        var rtnList = new StringBuilder();
-
-        if (mode == ServiceMode.Local)
-        {
-            rtnList = DataAccess.Local.ObservationRepository.SearchObservations(DataConnection.GetLocalDataSource(), inputString);
-        }
-        else
-        {
-            rtnList = DataAccess.Server.ObservationRepository.SearchObservations(DataConnection.GetServerConnectionString(), inputString);
-        }
-        
-        return rtnList; 
+        return new DataAccess.Repositories.ObservationRepository(mode.Connections()).SearchObservations(inputString);
     }
     
     public void AddRequestResponse(RequestResponse rr)

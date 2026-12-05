@@ -1,30 +1,36 @@
 using System.Data;
 using Dapper;
-using Microsoft.Data.Sqlite;
+using DataAccess.Infrastructure;
 using Models;
 
-namespace DataAccess.Local;
+namespace DataAccess.Repositories;
 
-public static class AnimalRepository
+public class AnimalRepository
 {
-    public static List<Animal> GetAll(string connectionString)
+    private readonly IDbConnectionFactory _db;
+
+    public AnimalRepository(IDbConnectionFactory db) => _db = db;
+
+    // IsPet is an INTEGER 0/1 in SQLite and a BOOLEAN in PostgreSQL.
+    private static bool ReadFlag(object value) => value != DBNull.Value && Convert.ToBoolean(value);
+
+    public List<Animal> GetAll()
     {
         var myAnimals = new List<Animal>();
         Animal animal;
 
         try
         {
-
             var sql = "SELECT a.Id, a.Name, a.AnimalTypeId, at.Description AnimalTypeDesc, a.AuthorId, " +
                       "p.FirstName AuthorFirstName, p.LastName AuthorLastName, " +
-                      "a.nickname, a.breed, a.birthday, " +
+                      "a.nickname, a.breed, a.birthday, " + 
                       "a.StartDate, a.EndDate, a.comment, a.ispet, a.tags " +
                       "FROM Animal a, AnimalType at, Person p  " +
                       "WHERE a.AnimalTypeId = at.Id " +
                       "AND a.AuthorId = p.Id " +
                       "ORDER BY a.StartDate DESC";
 
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -46,16 +52,22 @@ public static class AnimalRepository
                         animal.Author.Id = Convert.ToInt64(dr[4].ToString());
                         animal.Author.FirstName = dr[5].ToString();
                         animal.Author.LastName = dr[6].ToString();
-
+                        
                         animal.NickName = dr[7].ToString();
                         animal.Breed = dr[8].ToString();
-
-                        animal.Birthday = Convert.ToDateTime(dr[9].ToString());
-                        animal.StartDate = Convert.ToDateTime(dr[10].ToString());
-                        animal.EndDate = Convert.ToDateTime(dr[11].ToString());
-
+                        
+                        if (dr[9] != DBNull.Value)
+                            animal.Birthday = Convert.ToDateTime(dr[9].ToString());
+                        
+                        if (dr[10] != DBNull.Value)
+                            animal.StartDate = Convert.ToDateTime(dr[10].ToString());
+                        
+                        if (dr[11] != DBNull.Value)
+                            animal.EndDate = Convert.ToDateTime(dr[11].ToString());
+                        
                         animal.Comment = dr[12].ToString();
-                        animal.IsPet = Convert.ToBoolean(Convert.ToInt32(dr[13].ToString()));
+                        
+                        animal.IsPet = ReadFlag(dr[13]);
                         
                         var tagText = dr[14].ToString()!.Trim();
 
@@ -79,7 +91,7 @@ public static class AnimalRepository
         }
     }
     
-    public static List<TagData> GetAllTags(string connectionString)
+    public List<TagData> GetAllTags()
     {
         var tags = new List<TagData>();
         var sql = "SELECT p.tags " +
@@ -88,7 +100,7 @@ public static class AnimalRepository
 
         var stringTags = new List<string>();
             
-        using (IDbConnection connection = new SqliteConnection(connectionString))
+        using (IDbConnection connection = _db.CreateConnection())
         {
             connection.Open();
 
@@ -96,6 +108,7 @@ public static class AnimalRepository
             {
                 command.CommandText = sql;
                 var dr = command.ExecuteReader();
+
                     
                 while (dr.Read())
                 {
@@ -126,25 +139,61 @@ public static class AnimalRepository
         return tags;
     }
 
-    public static bool InsertAnimalObservation(string connectionString, AnimalObservation obs)
+    public bool Insert(Animal item)
+    {
+        try
+        {
+            using (IDbConnection db = _db.CreateConnection())
+            {
+                string sqlQuery = "INSERT INTO Animal (AnimalTypeId, Nickname, Name, Breed, AuthorId, Comment, Birthday, StartDate, EndDate, IsPet, Tags) " +
+                                  "VALUES(@AnimalTypeId, @NickName, @Name, @Breed, @AuthorId, @Comment, @Birthday, @StartDate, @EndDate, @IsPet, @Tags);";
+        
+                return (db.Execute(sqlQuery, item) == 1);
+            }
+        }
+        catch
+        {
+            return false;
+        }
+    }
+    
+    public bool Update(Animal item)
+    {
+        try
+        {
+            using (IDbConnection db = _db.CreateConnection())
+            {
+                string sqlQuery = "UPDATE Animal SET AnimalTypeId = @AnimalTypeId, Nickname = @NickName, Name = @Name, Breed = @Breed, Birthday = @Birthday, " +
+                                  "StartDate = @StartDate, Comment = @Comment, AuthorId = @AuthorId, EndDate = @EndDate, IsPet = @IsPet, Tags = @Tags " + 
+                                  "WHERE Id = @Id;";
+
+                return (db.Execute(sqlQuery, item) == 1);
+            }
+        }
+        catch
+        {
+            return false;
+        }
+    }
+    
+    public bool InsertAnimalObservation(AnimalObservation obs)
     {
         var rtnValue = false;
 
-        var sql =
-            "INSERT INTO AnimalObservation (AnimalId, Comment, CreationDate, StartDate, EndDate, CommentTypeId, AuthorId) " +
-            "VALUES($animalId, $comment, CURRENT_DATE, CURRENT_DATE, '9999-12-31', $commentTypeId, $authorId) ";
+        var sql = "INSERT INTO AnimalObservation (AnimalId, Comment, CreationDate, StartDate, EndDate, CommentTypeId, AuthorId) " +
+                  "VALUES(:animalId, :comment, CURRENT_DATE, CURRENT_DATE, '9999-12-31', :commentTypeId, :authorId) ";
 
-        using (var connection = new SqliteConnection(connectionString))
+        using (var connection = _db.CreateConnection())
         {
             connection.Open();
 
-            using (var command = connection.CreateCommand())
+            using (IDbCommand command = connection.CreateCommand())
             {
                 command.CommandText = sql;
-                command.Parameters.AddWithValue("$animalId", obs.AnimalId);
-                command.Parameters.AddWithValue("$comment", obs.Comment);
-                command.Parameters.AddWithValue("$commentTypeId", obs.CommentType!.Id);
-                command.Parameters.AddWithValue("$authorId", obs.Author!.Id);
+                command.AddParameter(":animalId", obs.AnimalId);
+                command.AddParameter(":comment", obs.Comment);
+                command.AddParameter(":commentTypeId", obs.CommentType!.Id);
+                command.AddParameter(":authorId", obs.Author!.Id);
 
                 rtnValue = (command.ExecuteNonQuery() == 1);
             }
@@ -152,32 +201,18 @@ public static class AnimalRepository
 
         return rtnValue;
     }
-
-    public static bool UpdateAnimalObservation(string connectionString, Observation obs)
+    
+    public bool UpdateAnimalObservation(Observation obs)
     {
-        var rtnValue = false;
+        var sql = "UPDATE AnimalObservation SET Comment = @Comment WHERE Id = @Id;";
 
-        var sql = "UPDATE AnimalObservation SET Comment = @Comment  " +
-                  "WHERE  id = @Id; ";
-
-        using (var connection = new SqliteConnection(connectionString))
+        using (IDbConnection db = _db.CreateConnection())
         {
-            connection.Open();
-
-            using (var command = connection.CreateCommand())
-            {
-                command.CommandText = sql;
-                command.Parameters.AddWithValue(":id", obs.Id);
-                command.Parameters.AddWithValue(":comment", obs.Comment);
-
-                rtnValue = (command.ExecuteNonQuery() == 1);
-            }
+            return db.Execute(sql, new { obs.Comment, obs.Id }) == 1;
         }
-
-        return rtnValue;
     }
 
-    public static List<AnimalObservation> GetAllAnimalObservations(string connectionString)
+    public List<AnimalObservation> GetAllAnimalObservations()
     {
         {
             var myObs = new List<AnimalObservation>();
@@ -190,20 +225,20 @@ public static class AnimalRepository
                       "AND o.AnimalId = a.Id " +
                       "AND p.Id = o.AuthorId ORDER BY o.Id DESC";
 
-            using (SqliteConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
-                using (SqliteCommand command = connection.CreateCommand())
+                using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
-
+                    
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())
                     {
                         o = new AnimalObservation();
-
+                        
                         o.Comment = dr[0].ToString()!;
                         o.CreationDate = Convert.ToDateTime(dr[1].ToString());
                         o.StartDate = Convert.ToDateTime(dr[2].ToString());
@@ -212,6 +247,8 @@ public static class AnimalRepository
                         o.CommentType = new CommentType();
                         o.CommentType.Id = Convert.ToInt64(dr[4].ToString());
                         o.CommentType.Description = dr[5].ToString();
+                        // o.CommentType.Id = -2;
+                        // o.CommentType.Description = "Animal";
 
                         o.Author = new Person();
                         o.Author.Id = Convert.ToInt64(dr[6].ToString());
@@ -221,7 +258,7 @@ public static class AnimalRepository
                         o.Id = Convert.ToInt64(dr[9].ToString());
                         o.Animal.Id = Convert.ToInt64(dr[10].ToString());
                         o.Animal.Name = dr[11].ToString();
-
+                        
                         o.AsOfDate = o.CreationDate;
 
                         myObs.Add(o);
@@ -232,8 +269,8 @@ public static class AnimalRepository
             }
         }
     }
-
-    public static List<AnimalObservation> GetAllObservationsForAnimal(string connectionString, long animalId)
+      
+    public List<AnimalObservation> GetAllObservationsForAnimal(long animalId)
     {
         {
             var myObs = new List<AnimalObservation>();
@@ -247,21 +284,21 @@ public static class AnimalRepository
                       "AND o.AnimalId = @Id " +
                       "AND p.Id = o.AuthorId ORDER BY o.Id DESC";
 
-            using (SqliteConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
-                using (SqliteCommand command = connection.CreateCommand())
+                using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
-                    command.Parameters.AddWithValue("@Id", animalId);
-
+                    command.AddParameter("@Id", animalId);
+                    
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())
                     {
                         o = new AnimalObservation();
-
+                        
                         o.Comment = dr[0].ToString()!;
                         o.CreationDate = Convert.ToDateTime(dr[1].ToString());
                         o.StartDate = Convert.ToDateTime(dr[2].ToString());
@@ -279,7 +316,7 @@ public static class AnimalRepository
                         o.Id = Convert.ToInt64(dr[9].ToString());
                         o.Animal.Id = Convert.ToInt64(dr[10].ToString());
                         o.Animal.Name = dr[11].ToString();
-
+                        
                         o.AsOfDate = o.CreationDate;
 
                         myObs.Add(o);
@@ -290,8 +327,8 @@ public static class AnimalRepository
             }
         }
     }
-
-    public static Observation GetObservationById(string connectionString, long id)
+    
+    public Observation GetObservationById(long id)
     {
         Observation o = null;
 
@@ -302,14 +339,14 @@ public static class AnimalRepository
                   "AND o.Id = @id " +
                   "AND p.Id = o.AuthorId ";
 
-        using (IDbConnection connection = new SqliteConnection(connectionString))
+        using (IDbConnection connection = _db.CreateConnection())
         {
             connection.Open();
 
             using (IDbCommand command = connection.CreateCommand())
             {
                 command.CommandText = sql;
-                command.Parameters.Add(new SqliteParameter("@id", id));
+                command.AddParameter("@id", id);
                 var dr = command.ExecuteReader();
 
                 while (dr.Read())
@@ -332,56 +369,12 @@ public static class AnimalRepository
 
                     o.Id = Convert.ToInt64(dr[9].ToString());
                     o.AsOfDate = o.CreationDate;
-
+                    
                 }
             }
         }
-
+        
         return o;
     }
-
-    public static bool Insert(Animal animal)
-    {
-        try
-        {
-            using (IDbConnection db = new SqliteConnection(DataConnection.GetLocalDataSource()))
-            {
-                string sqlQuery = "INSERT INTO Animal (AnimalTypeId, NickName, Name, Breed, AuthorId, Comment, Birthday, StartDate, EndDate, IsPet, Tags) " +
-                                                    "VALUES(@AnimalTypeId, @NickName, @Name, @Breed, @AuthorId, @Comment, @Birthday, @StartDate, @EndDate, @IsPet, @Tags);";
-
-                return (db.Execute(sqlQuery, animal) == 1);
-            }
-        }
-        catch
-        {
-            return false;
-        }
-    }
     
-    public static bool Update(Animal animal)
-    {
-        try
-        {
-            
-            if (animal != null)
-            {
-                using (IDbConnection db = new SqliteConnection(DataConnection.GetLocalDataSource()))
-                {
-                    string sqlQuery = "UPDATE Animal SET AnimalTypeId = @AnimalTypeId, Nickname = @NickName, Name = @Name, Breed = @Breed, Birthday = @Birthday, " +
-                                      "StartDate = @StartDate, Comment = @Comment, AuthorId = @AuthorId, EndDate = @EndDate, IsPet = @IsPet, Tags = @Tags  " + 
-                                      "WHERE Id = @Id;";
-
-                    return (db.Execute(sqlQuery, animal) == 1);
-                }
-            }
-            else
-            {
-                return false;
-            }
-        }
-        catch
-        {
-            return false;
-        }
-    }
 }

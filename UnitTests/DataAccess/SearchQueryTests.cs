@@ -35,7 +35,7 @@ public class SearchQueryTests : IDisposable
     [Fact]
     public void PersonSearch_WithApostrophe_FindsMatch()
     {
-        var results = global::DataAccess.Local.PersonRepository.GetSearchResults(_connectionString, "o'brien");
+        var results = new global::DataAccess.Repositories.PersonRepository(new global::DataAccess.Infrastructure.SqliteConnectionFactory(_connectionString)).GetSearchResults("o'brien");
 
         Assert.Single(results);
         Assert.Contains("O'Brien", results[0].SearchText);
@@ -45,7 +45,7 @@ public class SearchQueryTests : IDisposable
     public void PersonSearch_WithInjectionAttempt_ReturnsNothing()
     {
         // Before parameterization this closed the string literal and matched every row.
-        var results = global::DataAccess.Local.PersonRepository.GetSearchResults(_connectionString, "zzz' OR '1'='1");
+        var results = new global::DataAccess.Repositories.PersonRepository(new global::DataAccess.Infrastructure.SqliteConnectionFactory(_connectionString)).GetSearchResults("zzz' OR '1'='1");
 
         Assert.Empty(results);
     }
@@ -54,7 +54,7 @@ public class SearchQueryTests : IDisposable
     public void ObservationSearch_WithApostrophe_FindsMatch()
     {
         // This is the path used by Gaia's "/s <term>" chat command.
-        var sb = global::DataAccess.Local.ObservationRepository.SearchObservations(_connectionString, "Don't");
+        var sb = new global::DataAccess.Repositories.ObservationRepository(new global::DataAccess.Infrastructure.SqliteConnectionFactory(_connectionString)).SearchObservations("Don't");
 
         var text = sb.ToString();
         Assert.Contains("Don't water the beans", text);

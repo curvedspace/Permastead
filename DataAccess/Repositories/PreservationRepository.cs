@@ -1,3 +1,4 @@
+using Dapper;
 using System.Data;
 using DataAccess.Infrastructure;
 using Models;
@@ -221,28 +222,14 @@ public class PreservationRepository
     
     public bool UpdatePreservationObservation(Observation obs)
     {
-        var rtnValue = false;
+        var sql = "UPDATE PreservationObservation SET Comment = @Comment WHERE Id = @Id;";
 
-        var sql = "UPDATE PreservationObservation SET Comment = @Comment  " +
-                  "WHERE  id = @Id; ";
-
-        using (var connection = _db.CreateConnection())
+        using (IDbConnection db = _db.CreateConnection())
         {
-            connection.Open();
-
-            using (IDbCommand command = connection.CreateCommand())
-            {
-                command.CommandText = sql;
-                command.AddParameter(":id", obs.Id);
-                command.AddParameter(":comment", obs.Comment);
-
-                rtnValue = (command.ExecuteNonQuery() == 1);
-            }
+            return db.Execute(sql, new { obs.Comment, obs.Id }) == 1;
         }
-
-        return rtnValue;
     }
-
+    
     public List<FoodPreservationObservation> GetAllPreservationObservations()
     {
         {

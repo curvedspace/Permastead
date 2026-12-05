@@ -367,5 +367,120 @@ public class RepositoryTests : IDisposable
         Assert.Empty(plantings.GetAllPlantings());
     }
 
+    private static T Obs<T>(T obs, string comment) where T : class
+    {
+        // all the observation types share these members
+        dynamic d = obs;
+        d.Comment = comment;
+        d.CommentType = new CommentType { Id = 8 };
+        d.Author = new Person { Id = 1 };
+        return obs;
+    }
+
+    [Fact]
+    public void People_RoundTripSearchTagsAndObservationEdit()
+    {
+        var people = new PersonRepository(_db.Connections);
+        Assert.True(people.Insert(new Person { FirstName = "Sean", LastName = "O'Brien", Company = "Farm Co", OnSite = true, Tags = "neighbour", Comment = "", StartDate = DateTime.Today, EndDate = DateTime.MaxValue }));
+
+        var sean = people.GetAll().Single(p => p.LastName == "O'Brien");
+        Assert.True(sean.OnSite);
+        Assert.Contains(people.GetAll(onsiteOnly: true), p => p.Id == sean.Id);
+        Assert.Contains("Farm Co", people.GetAllCompanies());
+        Assert.Contains(people.GetAllTags(), t => t.TagText == "neighbour");
+        Assert.Contains(people.GetSearchResults("o'brien"), r => r.Entity.Id == sean.Id);
+
+        Assert.True(people.InsertPersonObservation(Obs(new PersonObservation { Person = sean }, "Met at market")));
+        var obs = Assert.Single(people.GetAllObservationsForPerson(sean.Id));
+        Assert.True(people.UpdatePersonObservation(new Observation { Id = obs.Id, Comment = "Met at the market" }));
+        Assert.Equal("Met at the market", people.GetObservationById(obs.Id).Comment);
+        Assert.Single(people.GetAllPersonObservations());
+    }
+
+    [Fact]
+    public void Inventory_RoundTripForSaleTypesAndObservationEdit()
+    {
+        var inventory = new InventoryRepository(_db.Connections);
+        var item = new Inventory { Description = "Wheelbarrow", InventoryGroup = "Tools", InventoryType = "Hand tool", Brand = "Acme", Room = "Shed", Notes = "", Quantity = 1, ForSale = true, Author = new Person { Id = 1 } };
+        Assert.True(inventory.Insert(item));
+
+        var saved = Assert.Single(inventory.GetAll());
+        Assert.True(saved.ForSale);
+        Assert.True(inventory.GetInventoryFromId(saved.Id).ForSale);
+        Assert.Equal(new[] { "Hand tool" }, inventory.GetAllTypes());
+        Assert.Equal(new[] { "Acme" }, inventory.GetAllBrands());
+
+        saved.Author = new Person { Id = 1 };
+        saved.Quantity = 2;
+        Assert.True(inventory.Update(saved));
+
+        Assert.True(inventory.InsertInventoryObservation(Obs(new InventoryObservation { Inventory = saved }, "Tyre flat")));
+        var obs = Assert.Single(inventory.GetAllObservationsForInventoryItem(saved.Id));
+        Assert.True(inventory.UpdateInventoryObservation(new Observation { Id = obs.Id, Comment = "Tyre fixed" }));
+        Assert.Equal("Tyre fixed", inventory.GetObservationById(obs.Id).Comment);
+    }
+
+    [Fact]
+    public void Animals_RoundTripIsPetAndObservationEdit()
+    {
+        using (var connection = _db.Connections.CreateConnection())
+            connection.Execute("INSERT INTO AnimalType (Id, Code, Description, StartDate) VALUES (1, 'HEN', 'Chicken', CURRENT_DATE);");
+
+        var animals = new AnimalRepository(_db.Connections);
+        var hen = new Animal { Name = "Henrietta", NickName = "Hen", Breed = "Orpington", IsPet = true, Comment = "", Birthday = DateTime.Today.AddYears(-1), StartDate = DateTime.Today, EndDate = DateTime.MaxValue, Author = new Person { Id = 1 } };
+        hen.Type.Id = 1;
+        Assert.True(animals.Insert(hen));
+
+        var saved = Assert.Single(animals.GetAll());
+        Assert.True(saved.IsPet);
+
+        saved.Author = new Person { Id = 1 };
+        saved.Breed = "Buff Orpington";
+        Assert.True(animals.Update(saved));
+
+        Assert.True(animals.InsertAnimalObservation(Obs(new AnimalObservation { Animal = saved }, "Laying well")));
+        var obs = Assert.Single(animals.GetAllObservationsForAnimal(saved.Id));
+        Assert.True(animals.UpdateAnimalObservation(new Observation { Id = obs.Id, Comment = "Laying daily" }));
+        Assert.Equal("Laying daily", animals.GetObservationById(obs.Id).Comment);
+    }
+
+    [Fact]
+    public void SeedPacketAndPreservation_ObservationEditsSave()
+    {
+        // these updates used to bind :id/:comment against @Id/@Comment, which SQLite rejects
+        using (var connection = _db.Connections.CreateConnection())
+            connection.Execute(
+                "INSERT INTO SeedPacketObservation (Id, SeedPacketId, Comment, StartDate) VALUES (1, 1, 'old', CURRENT_DATE);" +
+                "INSERT INTO PreservationObservation (Id, PreservationId, Comment, StartDate) VALUES (1, 1, 'old', CURRENT_DATE);");
+
+        Assert.True(new SeedPacketRepository(_db.Connections).UpdateSeedPacketObservation(new Observation { Id = 1, Comment = "new" }));
+        Assert.True(new PreservationRepository(_db.Connections).UpdatePreservationObservation(new Observation { Id = 1, Comment = "new" }));
+    }
+
+    [Fact]
+    public void Observations_YearInReviewMatchesOnlyThatYear()
+    {
+        var observations = new ObservationRepository(_db.Connections);
+        Assert.Equal(DateTime.Today, observations.GetEarliestObservationDate());
+
+        using (var connection = _db.Connections.CreateConnection())
+            connection.Execute("INSERT INTO CommentType (Id, Code, Description, StartDate) VALUES (20, 'YIR', 'Year In Review', CURRENT_DATE);");
+
+        foreach (var year in new[] { 1970, 2024, 2025 })
+        {
+            var yir = new Observation { Comment = $"Review {year}", StartDate = new DateTime(year, 1, 1), EndDate = new DateTime(year, 12, 31), CommentType = new CommentType { Id = 20 }, Author = new Person { Id = 1 } };
+            Assert.True(observations.InsertObservation(yir));
+        }
+
+        Assert.Equal("Review 2024", observations.GetYearInReviewObservation(2024).Comment);
+        Assert.Equal("Review 1970", observations.GetYearInReviewObservation(1970).Comment);
+        Assert.Null(observations.GetYearInReviewObservation(2023));
+
+        var general = Assert.Single(observations.GetObservations(), o => o.Comment == "Review 2025");
+        Assert.True(observations.UpdateObservation(new Observation { Id = general.Id, Comment = "Edited", CreationDate = DateTime.Today, CommentType = new CommentType { Id = 20 }, Author = new Person { Id = 1 } }));
+        Assert.Equal("Edited", observations.GetObservationById(general.Id).Comment);
+        Assert.Contains(observations.GetSearchResults("edited"), r => r.Entity.Id == general.Id);
+    }
+
     public void Dispose() => _db.Dispose();
 }

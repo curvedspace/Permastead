@@ -1,14 +1,21 @@
 using System.Data;
 using Common;
 using Dapper;
-using Microsoft.Data.Sqlite;
+using DataAccess.Infrastructure;
 using Models;
 
-namespace DataAccess.Local;
+namespace DataAccess.Repositories;
 
-public static class InventoryRepository
+public class InventoryRepository
 {
-    public static List<Inventory> GetAll(string conn)
+    private readonly IDbConnectionFactory _db;
+
+    public InventoryRepository(IDbConnectionFactory db) => _db = db;
+
+    // ForSale is an INTEGER 0/1 in SQLite and a BOOLEAN in PostgreSQL.
+    private static bool ReadFlag(object value) => value != DBNull.Value && Convert.ToBoolean(value);
+
+    public List<Inventory> GetAll()
     {
         try
         {
@@ -22,7 +29,7 @@ public static class InventoryRepository
                 "FROM Inventory i, Person p " +
                 "WHERE i.AuthorId = p.Id ";
 
-            using (IDbConnection connection = new SqliteConnection(conn))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -52,11 +59,11 @@ public static class InventoryRepository
                         inv.Author.Id = Convert.ToInt64(dr[12].ToString());
                         inv.Author.FirstName = dr[13].ToString();
                         inv.Author.LastName = dr[14].ToString();
-
+                        
                         inv.Room = dr[15].ToString()!;
                         inv.Quantity = Convert.ToInt64(dr[16].ToString());
                         
-                        inv.ForSale = dr[17].ToString() == "1";
+                        inv.ForSale = ReadFlag(dr[17]);
                         
                         var tagText = dr[18].ToString()!.Trim();
 
@@ -79,7 +86,7 @@ public static class InventoryRepository
         }
     }
     
-    public static Inventory GetInventoryFromId(string conn, long id)
+    public Inventory GetInventoryFromId(long id)
     {
         try
         {
@@ -92,14 +99,14 @@ public static class InventoryRepository
                 "FROM Inventory i, Person p " +
                 "WHERE i.AuthorId = p.Id AND i.Id = @id ";
 
-            using (IDbConnection connection = new SqliteConnection(conn))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sqlQuery;
-                    command.Parameters.Add(new SqliteParameter("@id", id));
+                    command.AddParameter("@id", id);
                     
                     var dr = command.ExecuteReader();
 
@@ -128,7 +135,7 @@ public static class InventoryRepository
                         inv.Room = dr[15].ToString()!;
                         inv.Quantity = Convert.ToInt64(dr[16].ToString());
                         
-                        inv.ForSale = dr[17].ToString() == "1";
+                        inv.ForSale = ReadFlag(dr[17]);
                         
                         var tagText = dr[18].ToString()!.Trim();
 
@@ -150,7 +157,7 @@ public static class InventoryRepository
         }
     }
     
-    public static List<SearchResult> GetSearchResults(string connectionString, string searchText)
+    public List<SearchResult> GetSearchResults(string searchText)
         {
             var results = new List<SearchResult>();
             
@@ -163,7 +170,7 @@ public static class InventoryRepository
                 "ORDER BY i.CreationDate DESC";
             var pattern = DbCommandExtensions.ContainsPattern(searchText);
 
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -183,7 +190,7 @@ public static class InventoryRepository
                         result.SubType = dr[1].ToString()!;
                         result.FieldName = "Description";
                         result.SearchText = TextUtils.GetSubstring(dr[1].ToString()!,0,DataConnection.SearchTextLength, true);
-                        
+
                         results.Add(result);
                     }
                 }
@@ -197,7 +204,7 @@ public static class InventoryRepository
                 "AND lower(i.Brand) LIKE @pattern " +
                 "ORDER BY i.CreationDate DESC";
 
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -231,7 +238,7 @@ public static class InventoryRepository
                   "AND lower(i.Notes) LIKE @pattern " +
                   "ORDER BY i.CreationDate DESC";
 
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -262,18 +269,17 @@ public static class InventoryRepository
             
         }
     
-    public static List<string> GetAllBrands(string conn)
+    public List<string> GetAllBrands()
     {
         try
         {
             var brands = new List<string>();
-            Inventory inv;
 
             string sqlQuery =
                 "SELECT DISTINCT(i.Brand) " +
                 "FROM Inventory i ";
 
-            using (IDbConnection connection = new SqliteConnection(conn))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -300,18 +306,18 @@ public static class InventoryRepository
         }
     }
     
-    public static List<string> GetAllRooms(string conn)
+    public List<string> GetAllRooms()
     {
         try
         {
-            var allRooms = new List<string>();
+            var objs = new List<string>();
             Inventory inv;
 
             string sqlQuery =
                 "SELECT DISTINCT(i.Room) " +
                 "FROM Inventory i ";
 
-            using (IDbConnection connection = new SqliteConnection(conn))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -322,15 +328,15 @@ public static class InventoryRepository
 
                     while (dr.Read())
                     {
-                        if (!allRooms.Contains(dr[0].ToString().Trim()))
+                        if (!objs.Contains(dr[0].ToString().Trim()))
                         {
-                            allRooms.Add(dr[0].ToString().Trim());
+                            objs.Add(dr[0].ToString().Trim());
                         }
                     }
                 }
             }
 
-            return allRooms;
+            return objs;
         }
         catch
         {
@@ -338,18 +344,18 @@ public static class InventoryRepository
         }
     }
     
-    public static List<string> GetAllGroups(string conn)
+    public List<string> GetAllGroups()
     {
         try
         {
-            var allRooms = new List<string>();
+            var objs = new List<string>();
             Inventory inv;
 
             string sqlQuery =
                 "SELECT DISTINCT(i.Igroup) " +
                 "FROM Inventory i ";
 
-            using (IDbConnection connection = new SqliteConnection(conn))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -360,15 +366,15 @@ public static class InventoryRepository
 
                     while (dr.Read())
                     {
-                        if (!allRooms.Contains(dr[0].ToString().Trim()))
+                        if (!objs.Contains(dr[0].ToString().Trim()))
                         {
-                            allRooms.Add(dr[0].ToString().Trim());
+                            objs.Add(dr[0].ToString().Trim());
                         }
                     }
                 }
             }
 
-            return allRooms;
+            return objs;
         }
         catch
         {
@@ -376,7 +382,45 @@ public static class InventoryRepository
         }
     }
     
-    public static List<TagData> GetAllTags(string connectionString)
+    public List<string> GetAllTypes()
+    {
+        try
+        {
+            var objs = new List<string>();
+            Inventory inv;
+
+            string sqlQuery =
+                "SELECT DISTINCT(i.Itype) " +
+                "FROM Inventory i ";
+
+            using (IDbConnection connection = _db.CreateConnection())
+            {
+                connection.Open();
+
+                using (IDbCommand command = connection.CreateCommand())
+                {
+                    command.CommandText = sqlQuery;
+                    var dr = command.ExecuteReader();
+
+                    while (dr.Read())
+                    {
+                        if (!objs.Contains(dr[0].ToString().Trim()))
+                        {
+                            objs.Add(dr[0].ToString().Trim());
+                        }
+                    }
+                }
+            }
+
+            return objs;
+        }
+        catch
+        {
+            return new List<string>();
+        }
+    }
+    
+    public List<TagData> GetAllTags()
     {
         var tags = new List<TagData>();
         var sql = "SELECT p.tags " +
@@ -385,7 +429,7 @@ public static class InventoryRepository
 
         var stringTags = new List<string>();
             
-        using (IDbConnection connection = new SqliteConnection(connectionString))
+        using (IDbConnection connection = _db.CreateConnection())
         {
             connection.Open();
 
@@ -424,49 +468,11 @@ public static class InventoryRepository
         return tags;
     }
     
-    public static List<string> GetAllTypes(string conn)
+    public bool Insert(Inventory inventory)
     {
         try
         {
-            var allRooms = new List<string>();
-            Inventory inv;
-
-            string sqlQuery =
-                "SELECT DISTINCT(i.Itype) " +
-                "FROM Inventory i ";
-
-            using (IDbConnection connection = new SqliteConnection(conn))
-            {
-                connection.Open();
-
-                using (IDbCommand command = connection.CreateCommand())
-                {
-                    command.CommandText = sqlQuery;
-                    var dr = command.ExecuteReader();
-
-                    while (dr.Read())
-                    {
-                        if (!allRooms.Contains(dr[0].ToString().Trim()))
-                        {
-                            allRooms.Add(dr[0].ToString().Trim());
-                        }
-                    }
-                }
-            }
-
-            return allRooms;
-        }
-        catch
-        {
-            return new List<string>();
-        }
-    }
-    
-    public static bool Insert(Inventory inventory)
-    {
-        try
-        {
-            using (IDbConnection db = new SqliteConnection(DataConnection.GetLocalDataSource()))
+            using (IDbConnection db = _db.CreateConnection())
             {
                 string sqlQuery = "INSERT INTO Inventory (Description, StartDate, EndDate, CreationDate, IType, IGroup, AuthorId, OriginalValue," +
                     "CurrentValue, Brand, Notes, Room, Quantity, ForSale, Tags, LastUpdated) " +
@@ -482,13 +488,13 @@ public static class InventoryRepository
         }
     }
     
-    public static bool Update(Inventory inventory)
+    public bool Update(Inventory inventory)
     {
         try
         {
             if (inventory != null)
             {
-                using (IDbConnection db = new SqliteConnection(DataConnection.GetLocalDataSource()))
+                using (IDbConnection db = _db.CreateConnection())
                 {
                     string sqlQuery =
                         "UPDATE Inventory SET Description = @Description, StartDate = @StartDate, EndDate = @EndDate, IType = @InventoryType, " +
@@ -509,14 +515,14 @@ public static class InventoryRepository
             return false;
         }
     }
-    
-    public static bool Delete(Inventory inventory)
+            
+    public bool Delete(Inventory inventory)
     {
         try
         {
             if (inventory != null)
             {
-                using (IDbConnection db = new SqliteConnection(DataConnection.GetLocalDataSource()))
+                using (IDbConnection db = _db.CreateConnection())
                 {
                     string sqlQuery = "DELETE FROM Inventory WHERE Id = @Id;";
                     return (db.Execute(sqlQuery, inventory) == 1);
@@ -532,29 +538,29 @@ public static class InventoryRepository
             return false;
         }
     }
-            
-    public static List<InventoryObservation> GetAllObservationsForInventoryItem(string connectionString, long personId)
+    
+    public List<InventoryObservation> GetAllObservationsForInventoryItem(long inventoryId)
     {
         {
             var myObs = new List<InventoryObservation>();
             InventoryObservation o;
 
             var sql = "SELECT o.Comment, o.CreationDate, o.StartDate, o.EndDate, o.CommentTypeId, " +
-                      "ct.Description, o.AuthorId, p.FirstName, p.LastName, o.Id, o.AuthorId, pp.Description " +
+                      "ct.Description, o.AuthorId, p.FirstName, p.LastName, o.Id, o.InventoryId, pp.Description " +
                       "FROM InventoryObservation o, CommentType ct, Person p, Inventory pp " +
                       "WHERE ct.Id = o.CommentTypeId " +
                       "AND o.InventoryId = pp.Id " +
                       "AND o.InventoryId = @Id " +
                       "AND p.Id = o.AuthorId ORDER BY o.Id DESC";
 
-            using (SqliteConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
-                using (SqliteCommand command = connection.CreateCommand())
+                using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
-                    command.Parameters.AddWithValue("@Id", personId);
+                    command.AddParameter("@Id", inventoryId);
                     
                     var dr = command.ExecuteReader();
 
@@ -591,24 +597,24 @@ public static class InventoryRepository
         }
     }
     
-    public static bool InsertInventoryObservation(string connectionString, InventoryObservation obs)
+    public bool InsertInventoryObservation(InventoryObservation obs)
     {
         var rtnValue = false;
 
         var sql = "INSERT INTO InventoryObservation (InventoryId, Comment, CreationDate, StartDate, EndDate, CommentTypeId, AuthorId) " +
-                  "VALUES($inventoryId, $comment, CURRENT_DATE, CURRENT_DATE, '9999-12-31', $commentTypeId, $authorId) ";
+                  "VALUES(@inventoryId, @comment, CURRENT_DATE, CURRENT_DATE, '9999-12-31', @commentTypeId, @authorId) ";
 
-        using (var connection = new SqliteConnection(connectionString))
+        using (var connection = _db.CreateConnection())
         {
             connection.Open();
 
-            using (var command = connection.CreateCommand())
+            using (IDbCommand command = connection.CreateCommand())
             {
                 command.CommandText = sql;
-                command.Parameters.AddWithValue("inventoryId", obs.InventoryId);
-                command.Parameters.AddWithValue("$comment", obs.Comment);
-                command.Parameters.AddWithValue("$commentTypeId", obs.CommentType!.Id);
-                command.Parameters.AddWithValue("$authorId", obs.Author!.Id);
+                command.AddParameter("@inventoryId", obs.InventoryId);
+                command.AddParameter("@comment", obs.Comment);
+                command.AddParameter("@commentTypeId", obs.CommentType!.Id);
+                command.AddParameter("@authorId", obs.Author!.Id);
 
                 rtnValue = (command.ExecuteNonQuery() == 1);
             }
@@ -617,31 +623,17 @@ public static class InventoryRepository
         return rtnValue;
     }
     
-    public static bool UpdateInventoryObservation(string connectionString, Observation obs)
+    public bool UpdateInventoryObservation(Observation obs)
     {
-        var rtnValue = false;
+        var sql = "UPDATE InventoryObservation SET Comment = @Comment WHERE Id = @Id;";
 
-        var sql = "UPDATE InventoryObservation SET Comment = @Comment  " +
-                  "WHERE  id = @Id; ";
-
-        using (var connection = new SqliteConnection(connectionString))
+        using (IDbConnection db = _db.CreateConnection())
         {
-            connection.Open();
-
-            using (var command = connection.CreateCommand())
-            {
-                command.CommandText = sql;
-                command.Parameters.AddWithValue(":id", obs.Id);
-                command.Parameters.AddWithValue(":comment", obs.Comment);
-
-                rtnValue = (command.ExecuteNonQuery() == 1);
-            }
+            return db.Execute(sql, new { obs.Comment, obs.Id }) == 1;
         }
-
-        return rtnValue;
     }
-    
-    public static List<InventoryObservation> GetAllInventoryObservations(string connectionString)
+
+    public List<InventoryObservation> GetAllInventoryObservations()
     {
         {
             var myObs = new List<InventoryObservation>();
@@ -654,11 +646,11 @@ public static class InventoryRepository
                       "AND o.InventoryId = pp.Id " +
                       "AND p.Id = o.AuthorId ORDER BY o.Id DESC";
 
-            using (SqliteConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
-                using (SqliteCommand command = connection.CreateCommand())
+                using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
                     
@@ -697,7 +689,7 @@ public static class InventoryRepository
         }
     }
     
-    public static Observation GetObservationById(string connectionString, long id)
+    public Observation GetObservationById(long id)
     {
         Observation o = null;
 
@@ -708,14 +700,14 @@ public static class InventoryRepository
                   "AND o.Id = @id " +
                   "AND p.Id = o.AuthorId ";
 
-        using (IDbConnection connection = new SqliteConnection(connectionString))
+        using (IDbConnection connection = _db.CreateConnection())
         {
             connection.Open();
 
             using (IDbCommand command = connection.CreateCommand())
             {
                 command.CommandText = sql;
-                command.Parameters.Add(new SqliteParameter("@id", id));
+                command.AddParameter("@id", id);
                 var dr = command.ExecuteReader();
 
                 while (dr.Read())
@@ -738,11 +730,11 @@ public static class InventoryRepository
 
                     o.Id = Convert.ToInt64(dr[9].ToString());
                     o.AsOfDate = o.CreationDate;
-
+                    
                 }
             }
         }
-
+        
         return o;
     }
 }

@@ -4,8 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-using DataAccess;
-using DataAccess.Local;
+using DataAccess.Repositories;
 using Models;
 
 namespace Services
@@ -14,18 +13,7 @@ namespace Services
     {
         public static List<Observation> GetObservations(ServiceMode mode)
         {
-            var observations = new List<Observation>();
-
-            if (mode == ServiceMode.Local)
-            {
-                observations = ObservationRepository.GetObservations(DataConnection.GetLocalDataSource());
-            }
-            else
-            {
-                observations = DataAccess.Server.ObservationRepository.GetObservations(DataConnection.GetServerConnectionString());
-            }
-
-            return observations;
+            return new ObservationRepository(mode.Connections()).GetObservations();
         }
 
         public static List<Observation> GetObservationsForAllEntities(ServiceMode mode)
@@ -160,7 +148,7 @@ namespace Services
         
         public static List<CommentType> GetCommentTypes(ServiceMode mode)
         {
-            var commentTypes = new DataAccess.Repositories.CommentTypeRepository(mode.Connections()).GetAll();
+            var commentTypes = new CommentTypeRepository(mode.Connections()).GetAll();
 
             commentTypes = commentTypes.OrderBy(x => x.Description).ToList();
             
@@ -169,18 +157,7 @@ namespace Services
 
         public static bool InsertRecord(ServiceMode mode, Observation obs)
         {
-            var rtnValue = false;
-
-            if (mode == ServiceMode.Local)
-            {
-                rtnValue = ObservationRepository.InsertObservation(DataConnection.GetLocalDataSource(), obs);
-            }
-            else
-            {
-                rtnValue = DataAccess.Server.ObservationRepository.InsertObservation(DataConnection.GetServerConnectionString(), obs);
-            }
-
-            return rtnValue;
+            return new ObservationRepository(mode.Connections()).InsertObservation(obs);
         }
         
         /// <summary>
@@ -192,81 +169,20 @@ namespace Services
         /// <returns></returns>
         public static bool CommitRecord(ServiceMode mode, Observation obs)
         {
-            var rtnValue = false;
+            var db = mode.Connections();
 
-            if (mode == ServiceMode.Local)
-            {
-                if (obs.Id == 0)
-                {
-                    rtnValue = ObservationRepository.InsertObservation(DataConnection.GetLocalDataSource(), obs);
-                }
-                else
-                {
-                    switch (obs.CommentTypeId)
-                    {
-                        case 4: //animal
-                            rtnValue = AnimalRepository.UpdateAnimalObservation(DataConnection.GetLocalDataSource(), obs);
-                            break;
-                        case 5: //contact
-                            rtnValue = PersonRepository.UpdatePersonObservation(DataConnection.GetLocalDataSource(), obs);
-                            break;
-                        case 6: //seeds
-                            rtnValue = new DataAccess.Repositories.SeedPacketRepository(mode.Connections()).UpdateSeedPacketObservation(obs);
-                            break;
-                        case 7: //planting
-                            rtnValue = new DataAccess.Repositories.PlantingsRepository(mode.Connections()).UpdatePlantingObservation(obs);
-                            break;
-                        case 8: //preservation
-                            rtnValue = new DataAccess.Repositories.PreservationRepository(mode.Connections()).UpdatePreservationObservation(obs);
-                            break;
-                        case 9: //inventory
-                            rtnValue = InventoryRepository.UpdateInventoryObservation(DataConnection.GetLocalDataSource(), obs);
-                            break;
-                        default:
-                            rtnValue = ObservationRepository.UpdateObservation(DataConnection.GetLocalDataSource(),
-                                obs);
-                            break;
-                    }
-                }
-            }
-            else
-            {
-                if (obs.Id == 0)
-                {
-                    rtnValue = DataAccess.Server.ObservationRepository.InsertObservation(DataConnection.GetServerDataSource(), obs);
-                }
-                else
-                {
-                    {
-                        switch (obs.CommentTypeId)
-                        {
-                            case 4: //animal
-                                rtnValue = DataAccess.Server.AnimalRepository.UpdateAnimalObservation(DataConnection.GetServerDataSource(), obs);
-                                break;
-                            case 5: //contact
-                                rtnValue = DataAccess.Server.PersonRepository.UpdatePersonObservation(DataConnection.GetServerDataSource(), obs);
-                                break;
-                            case 6: //seeds
-                                rtnValue = new DataAccess.Repositories.SeedPacketRepository(mode.Connections()).UpdateSeedPacketObservation(obs);
-                                break;
-                            case 7: //planting
-                                rtnValue = new DataAccess.Repositories.PlantingsRepository(mode.Connections()).UpdatePlantingObservation(obs);
-                                break;
-                            case 8: //preservation
-                                rtnValue = new DataAccess.Repositories.PreservationRepository(mode.Connections()).UpdatePreservationObservation(obs);
-                                break;
-                            case 9: //inventory
-                                rtnValue = DataAccess.Server.InventoryRepository.UpdateInventoryObservation(DataConnection.GetServerDataSource(), obs);
-                                break;
-                            default:
-                                rtnValue = DataAccess.Server.ObservationRepository.UpdateObservation(DataConnection.GetServerDataSource(), obs);
-                                break;
-                        }
-                    }
-                }
-            }
+            if (obs.Id == 0) return new ObservationRepository(db).InsertObservation(obs);
 
-            return rtnValue;
+            return obs.CommentTypeId switch
+            {
+                4 => new AnimalRepository(db).UpdateAnimalObservation(obs),
+                5 => new PersonRepository(db).UpdatePersonObservation(obs),
+                6 => new SeedPacketRepository(db).UpdateSeedPacketObservation(obs),
+                7 => new PlantingsRepository(db).UpdatePlantingObservation(obs),
+                8 => new PreservationRepository(db).UpdatePreservationObservation(obs),
+                9 => new InventoryRepository(db).UpdateInventoryObservation(obs),
+                _ => new ObservationRepository(db).UpdateObservation(obs),
+            };
         }
 
         public static long GetObservationWordCount(List<Observation> observations)
@@ -301,16 +217,7 @@ namespace Services
         public static Observation GetCurrentYearInReview(ServiceMode mode, int year)
         {
             // try to get the existing YIR record
-            Observation obs = null;
-            
-            if (mode == ServiceMode.Local)
-            { 
-                obs = ObservationRepository.GetYearInReviewObservation(DataConnection.GetLocalDataSource(), year);
-            }
-            else
-            { 
-                obs = DataAccess.Server.ObservationRepository.GetYearInReviewObservation(DataConnection.GetServerConnectionString(), year);
-            }
+            var obs = new ObservationRepository(mode.Connections()).GetYearInReviewObservation(year);
             
             if (obs == null)
             {
@@ -341,69 +248,18 @@ namespace Services
 
         public static Observation GetObservationById(ServiceMode mode, long id, string subType)
         {
-            Observation obs = null;
+            var db = mode.Connections();
 
-            if (mode == ServiceMode.Local)
+            return subType switch
             {
-                switch (subType)
-                {
-                    case "Animal":
-                        obs = AnimalRepository.GetObservationById(DataConnection.GetLocalDataSource(), id);
-                        break;
-                    case "Contact":
-                        obs = PersonRepository.GetObservationById(DataConnection.GetLocalDataSource(), id);
-                        break;
-                    case "Planting":
-                        obs = new DataAccess.Repositories.PlantingsRepository(mode.Connections()).GetObservationById(id);
-                        break;
-                    case "Preservation":
-                        obs = new DataAccess.Repositories.PreservationRepository(mode.Connections()).GetObservationById(id);
-                        break;
-                    case "Inventory":
-                        obs = InventoryRepository.GetObservationById(DataConnection.GetLocalDataSource(), id);
-                        break;
-                    case "Seeds":
-                        obs = new DataAccess.Repositories.SeedPacketRepository(mode.Connections()).GetObservationById(id);
-                        break;
-                    default:
-                    {
-                        obs = ObservationRepository.GetObservationById(DataConnection.GetLocalDataSource(), id);
-                        break;
-                    }
-                }
-            }
-            else
-            {
-                switch (subType)
-                {
-                    case "Animal":
-                        obs = DataAccess.Server.AnimalRepository.GetObservationById(DataConnection.GetServerConnectionString(),id); 
-                        break;
-                    case "Contact":
-                        obs = DataAccess.Server.PersonRepository.GetObservationById(DataConnection.GetServerConnectionString(),id); 
-                        break;
-                    case "Planting":
-                        obs = new DataAccess.Repositories.PlantingsRepository(mode.Connections()).GetObservationById(id); 
-                        break;
-                    case "Preservation":
-                        obs = new DataAccess.Repositories.PreservationRepository(mode.Connections()).GetObservationById(id); 
-                        break;
-                    case "Inventory":
-                        obs = DataAccess.Server.InventoryRepository.GetObservationById(DataConnection.GetServerConnectionString(),id); 
-                        break;
-                    case "Seeds":
-                        obs = new DataAccess.Repositories.SeedPacketRepository(mode.Connections()).GetObservationById(id); 
-                        break;
-                    default:
-                    {
-                        obs = DataAccess.Server.ObservationRepository.GetObservationById(DataConnection.GetServerConnectionString(),id); 
-                        break;
-                    }
-                }
-                
-            }
-
-            return obs;
+                "Animal" => new AnimalRepository(db).GetObservationById(id),
+                "Contact" => new PersonRepository(db).GetObservationById(id),
+                "Planting" => new PlantingsRepository(db).GetObservationById(id),
+                "Preservation" => new PreservationRepository(db).GetObservationById(id),
+                "Inventory" => new InventoryRepository(db).GetObservationById(id),
+                "Seeds" => new SeedPacketRepository(db).GetObservationById(id),
+                _ => new ObservationRepository(db).GetObservationById(id),
+            };
         }
     }
 }

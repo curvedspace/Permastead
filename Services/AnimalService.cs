@@ -1,159 +1,61 @@
-using DataAccess;
+using DataAccess.Infrastructure;
+using DataAccess.Repositories;
 using Models;
-using DataAccess.Server;
-using AnimalRepository = DataAccess.Local.AnimalRepository;
 
 namespace Services;
 
 public static class AnimalService
 {
+    private static AnimalRepository Repository(ServiceMode mode) => new(mode.Connections());
+
     public static List<Animal> GetAllAnimals(ServiceMode mode)
     {
-        var myAnimals = new List<Animal>();
-
-        if (mode == ServiceMode.Local)
-        {
-            myAnimals = AnimalRepository.GetAll(DataConnection.GetLocalDataSource());
-        }
-        else
-        {
-            myAnimals = DataAccess.Server.AnimalRepository.GetAll(DataConnection.GetServerConnectionString());
-        }
-
-        return myAnimals;
+        return Repository(mode).GetAll();
     }
     
     public static List<AnimalType> GetAllAnimalTypes(ServiceMode mode)
     {
-        return DataAccess.Infrastructure.CodeTables.AnimalTypes(mode.Connections()).GetAll();
+        return CodeTables.AnimalTypes(mode.Connections()).GetAll();
     }
     
     public static List<TagData> GetAllTags(ServiceMode mode)
     {
-        var tags = new List<TagData>();
-
-        if (mode == ServiceMode.Local)
-        {
-            tags = AnimalRepository.GetAllTags(DataConnection.GetLocalDataSource());
-        }
-        else
-        {
-            tags = DataAccess.Server.AnimalRepository.GetAllTags(DataConnection.GetServerConnectionString());
-        }
-
-        return tags;
+        return Repository(mode).GetAllTags();
     }
-
+    
     public static List<AnimalObservation> GetObservationsForAnimal(ServiceMode mode, long id)
     {
-        var obs = new List<AnimalObservation>();
-
-        if (mode == ServiceMode.Local)
-        {
-            obs = AnimalRepository.GetAllObservationsForAnimal(DataConnection.GetLocalDataSource(), id);
-        }
-        else
-        {
-            obs = DataAccess.Server.AnimalRepository.GetAllObservationsForAnimal(DataConnection.GetServerConnectionString(), id);
-        }
-
-        return obs;
+        return Repository(mode).GetAllObservationsForAnimal(id);
     }
     
     public static List<AnimalObservation> GetAnimalObservations(ServiceMode mode)
     {
-        var obs = new List<AnimalObservation>();
-
-        if (mode == ServiceMode.Local)
-        {
-            obs = AnimalRepository.GetAllAnimalObservations(DataConnection.GetLocalDataSource());
-        }
-        else
-        {
-            obs = DataAccess.Server.AnimalRepository.GetAllAnimalObservations(DataConnection.GetServerConnectionString());
-        }
-
-        return obs;
+        return Repository(mode).GetAllAnimalObservations();
     }
     
     public static bool AddAnimalObservation(ServiceMode mode, AnimalObservation obs)
     {
-        bool rtnValue = false;
-        
-        if (obs != null)
-        {
-            if (obs.Animal.Id > 0)
-            {
-                // insert new record
-                if (mode == ServiceMode.Local)
-                {
-                    AnimalRepository.InsertAnimalObservation(
-                        DataConnection.GetLocalDataSource(), obs);
-                }
-                else
-                {
-                    DataAccess.Server.AnimalRepository.InsertAnimalObservation(
-                        DataConnection.GetServerConnectionString(), 
-                        obs);
-                }
-            }
-        }
+        if (obs == null || obs.Animal.Id <= 0) return false;
 
-        return rtnValue;
+        return Repository(mode).InsertAnimalObservation(obs);
     }
-
+    
     public static List<Entity> GetAnimalsAsEntityList(ServiceMode mode)
     {
-        var items = new List<Entity>();
-        var animals = GetAllAnimals(mode);
-
-        foreach (var animal in animals)
-        {
-            var entity = new Entity();
-            entity.Id = animal.Id;
-            entity.Name = animal.Name;
-            items.Add(entity);
-        }
-
-        return items;
+        return GetAllAnimals(mode).Select(animal => new Entity { Id = animal.Id, Name = animal.Name }).ToList();
     }
     
     public static bool CommitRecord(ServiceMode mode, Animal item)
     {
-        bool rtnValue = false;
-        
-        if (item.Id > 0)
-        {
-            if (mode == ServiceMode.Local)
-            {
-                AnimalRepository.Update(item);
-            }
-            else
-            {
-                DataAccess.Server.AnimalRepository.Update(item);
-            }
-            
-        }
-        else
-        {
-            // insert new record
-            if (mode == ServiceMode.Local)
-            {
-                AnimalRepository.Insert(item);
-            }
-            else
-            {
-                DataAccess.Server.AnimalRepository.Insert(item);
-            }
-        }
+        var repository = Repository(mode);
 
-        return rtnValue;
-        
+        // update existing records, insert new ones
+        return item.Id > 0 ? repository.Update(item) : repository.Insert(item);
     }
     
     public static bool CommitAnimalTypeRecord(ServiceMode mode, AnimalType item)
     {
-        var repository = DataAccess.Infrastructure.CodeTables.AnimalTypes(mode.Connections());
+        var repository = CodeTables.AnimalTypes(mode.Connections());
 
         // update existing records, insert new ones
         return item.Id > 0 ? repository.Update(item) : repository.Insert(item);

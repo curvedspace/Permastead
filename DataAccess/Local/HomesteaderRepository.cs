@@ -1134,10 +1134,10 @@ namespace DataAccess.Local
             #region Person
 
             var person = new Person { FirstName = "System", LastName = "Agent", OnSite = true };
-            PersonRepository.Insert(person);
+            new Repositories.PersonRepository(LocalDb).Insert(person);
 
             person = new Person { FirstName = "Homesteader", LastName = "Person", OnSite = true };
-            PersonRepository.Insert(person);
+            new Repositories.PersonRepository(LocalDb).Insert(person);
 
             #endregion
 
@@ -2104,7 +2104,7 @@ namespace DataAccess.Local
             #region Observations
 
             var obs = new Observation { Author = new Person(1), AsOfDate = DateTime.Today, Comment = "Permastead is currently in beta testing. Welcome to the journey.", CommentType = new CommentType(2) };
-            ObservationRepository.Insert(DataConnection.GetLocalDataSource(), obs);
+            new Repositories.ObservationRepository(LocalDb).Insert(obs);
 
             #endregion
 

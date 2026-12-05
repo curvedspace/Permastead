@@ -1,23 +1,30 @@
-﻿
+
 using System.Data;
 using Common;
-using Microsoft.Data.Sqlite;
 using Dapper;
 
 using Models;
-using Npgsql;
+using DataAccess.Infrastructure;
 
-namespace DataAccess.Local
+namespace DataAccess.Repositories
 {
-    public static class PersonRepository
+    public class PersonRepository
     {
-        public static List<Person> GetAll(string conn, bool onsiteOnly = false)
+        private readonly IDbConnectionFactory _db;
+
+        public PersonRepository(IDbConnectionFactory db) => _db = db;
+
+        // An empty date keeps the model's default (e.g. no end date) instead of failing the whole list.
+        private static DateTime ReadDate(object value, DateTime fallback) =>
+            value == DBNull.Value || string.IsNullOrEmpty(value.ToString()) ? fallback : Convert.ToDateTime(value.ToString());
+
+        public List<Person> GetAll(bool onsiteOnly = false)
         {
             var rtnList = new List<Person>();
             
             try
             {
-                using (IDbConnection db = new SqliteConnection(conn))
+                using (IDbConnection db = _db.CreateConnection())
                 {
                     string sqlQuery =
                         "SELECT p.Id, p.FirstName, p.LastName, p.CreationDate, p.StartDate, p.EndDate, p.Company, p.Email, p.Phone, p.OnSite, p.Address, p.Comment, p.Tags FROM Person p ORDER BY LastName;";
@@ -41,9 +48,9 @@ namespace DataAccess.Local
                             person.Id = Convert.ToInt64(dr[0].ToString());
                             person.FirstName = dr[1].ToString();
                             person.LastName = dr[2].ToString();
-                            person.CreationDate = Convert.ToDateTime(dr[3].ToString());
-                            person.StartDate = Convert.ToDateTime(dr[4].ToString());
-                            person.EndDate = Convert.ToDateTime(dr[5].ToString());
+                            person.CreationDate = ReadDate(dr[3], person.CreationDate);
+                            person.StartDate = ReadDate(dr[4], person.StartDate);
+                            person.EndDate = ReadDate(dr[5], DateTime.MaxValue);
                             person.Company = dr[6].ToString();
                             person.Email = dr[7].ToString();
                             person.Phone = dr[8].ToString();
@@ -81,11 +88,11 @@ namespace DataAccess.Local
             }
         }
 
-        public static List<string> GetAllCompanies(string conn)
+        public List<string> GetAllCompanies()
         {
             try
             {
-                using (IDbConnection db = new SqliteConnection(conn))
+                using (IDbConnection db = _db.CreateConnection())
                 {
                     string sqlQuery = "SELECT DISTINCT p.Company FROM Person p WHERE p.Company != '' ORDER BY Company;";
 
@@ -98,7 +105,7 @@ namespace DataAccess.Local
             }
         }
         
-        public static List<SearchResult> GetSearchResults(string connectionString, string searchText)
+        public List<SearchResult> GetSearchResults(string searchText)
         {
             var results = new List<SearchResult>();
 
@@ -108,7 +115,7 @@ namespace DataAccess.Local
                       "WHERE lower(i.firstname) LIKE @pattern OR lower(i.lastname) LIKE @pattern " +
                       "ORDER BY i.CreationDate DESC";
 
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -138,7 +145,7 @@ namespace DataAccess.Local
 
         }
         
-        public static List<TagData> GetAllTags(string connectionString)
+        public List<TagData> GetAllTags()
         {
             var tags = new List<TagData>();
             var sql = "SELECT p.tags " +
@@ -147,7 +154,7 @@ namespace DataAccess.Local
 
             var stringTags = new List<string>();
             
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -186,11 +193,11 @@ namespace DataAccess.Local
             return tags;
         }
 
-        public static bool Insert(Person person)
+        public bool Insert(Person person)
         {
             try
             {
-                using (IDbConnection db = new SqliteConnection(DataConnection.GetLocalDataSource()))
+                using (IDbConnection db = _db.CreateConnection())
                 {
                     string sqlQuery = "INSERT INTO Person (FirstName, LastName, CreationDate, StartDate, EndDate, Company, Email, Phone, OnSite, Address, Tags, Comment) " +
                                       "VALUES(@FirstName,@LastName,CURRENT_DATE,@StartDate,@EndDate,@Company,@Email,@Phone,@OnSite,@Address,@Tags,@Comment);";
@@ -204,13 +211,13 @@ namespace DataAccess.Local
             }
         }
 
-        public static bool Update(Person person)
+        public bool Update(Person person)
         {
             try
             {
                 if (person != null)
                 {
-                    using (IDbConnection db = new SqliteConnection(DataConnection.GetLocalDataSource()))
+                    using (IDbConnection db = _db.CreateConnection())
                     {
                         string sqlQuery =
                             "UPDATE Person SET FirstName = @FirstName, StartDate = @StartDate, EndDate = @EndDate, LastName = @LastName, " +
@@ -231,13 +238,13 @@ namespace DataAccess.Local
             }
         }
         
-        public static bool Delete(Person person)
+        public bool Delete(Person person)
         {
             try
             {
                 if (person != null)
                 {
-                    using (IDbConnection db = new SqliteConnection(DataConnection.GetLocalDataSource()))
+                    using (IDbConnection db = _db.CreateConnection())
                     {
                         string sqlQuery = "DELETE FROM Person WHERE Id = @Id;";
                         return (db.Execute(sqlQuery, person) == 1);
@@ -254,7 +261,7 @@ namespace DataAccess.Local
             }
         }
 
-        public static Person GetPersonFromId(string connectionString, long id)
+        public Person GetPersonFromId(long id)
         {
             Person person = new Person();
 
@@ -263,14 +270,14 @@ namespace DataAccess.Local
                       "FROM Person p  " +
                       "WHERE p.Id = @id ";
 
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
-                    command.Parameters.Add(new SqliteParameter("@id", id));
+                    command.AddParameter("@id", id);
 
                     var dr = command.ExecuteReader();
 
@@ -281,9 +288,9 @@ namespace DataAccess.Local
                         person.Id = Convert.ToInt64(dr[0].ToString());
                         person.FirstName = dr[1].ToString();
                         person.LastName = dr[2].ToString();
-                        person.CreationDate = Convert.ToDateTime(dr[3].ToString());
-                        person.StartDate = Convert.ToDateTime(dr[4].ToString());
-                        person.EndDate = Convert.ToDateTime(dr[5].ToString());
+                        person.CreationDate = ReadDate(dr[3], person.CreationDate);
+                        person.StartDate = ReadDate(dr[4], person.StartDate);
+                        person.EndDate = ReadDate(dr[5], DateTime.MaxValue);
                         person.Company = dr[6].ToString();
                         person.Email = dr[7].ToString();
                         person.Phone = dr[8].ToString();
@@ -315,7 +322,7 @@ namespace DataAccess.Local
             }
         }
         
-        public static List<PersonObservation> GetAllObservationsForPerson(string connectionString, long personId)
+        public List<PersonObservation> GetAllObservationsForPerson(long personId)
         {
             {
                 var myObs = new List<PersonObservation>();
@@ -329,14 +336,14 @@ namespace DataAccess.Local
                           "AND o.PersonId = @Id " +
                           "AND p.Id = o.AuthorId ORDER BY o.Id DESC";
 
-                using (SqliteConnection connection = new SqliteConnection(connectionString))
+                using (IDbConnection connection = _db.CreateConnection())
                 {
                     connection.Open();
 
-                    using (SqliteCommand command = connection.CreateCommand())
+                    using (IDbCommand command = connection.CreateCommand())
                     {
                         command.CommandText = sql;
-                        command.Parameters.AddWithValue("@Id", personId);
+                        command.AddParameter("@Id", personId);
                         
                         var dr = command.ExecuteReader();
 
@@ -374,24 +381,24 @@ namespace DataAccess.Local
             }
         }
         
-        public static bool InsertPersonObservation(string connectionString, PersonObservation personObs)
+        public bool InsertPersonObservation(PersonObservation personObs)
         {
             var rtnValue = false;
 
             var sql = "INSERT INTO PersonObservation (PersonId, Comment, CreationDate, StartDate, EndDate, CommentTypeId, AuthorId) " +
-                      "VALUES($personId, $comment, CURRENT_DATE, CURRENT_DATE, '9999-12-31', $commentTypeId, $authorId) ";
+                      "VALUES(:personId, :comment, CURRENT_DATE, CURRENT_DATE, '9999-12-31', :commentTypeId, :authorId) ";
 
-            using (var connection = new SqliteConnection(connectionString))
+            using (var connection = _db.CreateConnection())
             {
                 connection.Open();
 
-                using (var command = connection.CreateCommand())
+                using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
-                    command.Parameters.AddWithValue("personId", personObs.PersonId);
-                    command.Parameters.AddWithValue("$comment", personObs.Comment);
-                    command.Parameters.AddWithValue("$commentTypeId", personObs.CommentType!.Id);
-                    command.Parameters.AddWithValue("$authorId", personObs.Author!.Id);
+                    command.AddParameter(":personId", personObs.PersonId);
+                    command.AddParameter(":comment", personObs.Comment);
+                    command.AddParameter(":commentTypeId", personObs.CommentType!.Id);
+                    command.AddParameter(":authorId", personObs.Author!.Id);
 
                     rtnValue = (command.ExecuteNonQuery() == 1);
                 }
@@ -400,31 +407,17 @@ namespace DataAccess.Local
             return rtnValue;
         }
         
-        public static bool UpdatePersonObservation(string connectionString, Observation obs)
+        public bool UpdatePersonObservation(Observation obs)
         {
-            var rtnValue = false;
+            var sql = "UPDATE PersonObservation SET Comment = @Comment WHERE Id = @Id;";
 
-            var sql = "UPDATE PersonObservation SET Comment = @Comment  " +
-                      "WHERE  id = @Id; ";
-
-            using (var connection = new SqliteConnection(connectionString))
+            using (IDbConnection db = _db.CreateConnection())
             {
-                connection.Open();
-
-                using (var command = connection.CreateCommand())
-                {
-                    command.CommandText = sql;
-                    command.Parameters.AddWithValue(":id", obs.Id);
-                    command.Parameters.AddWithValue(":comment", obs.Comment);
-
-                    rtnValue = (command.ExecuteNonQuery() == 1);
-                }
+                return db.Execute(sql, new { obs.Comment, obs.Id }) == 1;
             }
-
-            return rtnValue;
         }
         
-        public static List<PersonObservation> GetAllPersonObservations(string connectionString)
+        public List<PersonObservation> GetAllPersonObservations()
         {
             {
                 var myObs = new List<PersonObservation>();
@@ -437,11 +430,11 @@ namespace DataAccess.Local
                           "AND o.PersonId = pp.Id " +
                           "AND p.Id = o.AuthorId ORDER BY o.Id DESC";
 
-                using (SqliteConnection connection = new SqliteConnection(connectionString))
+                using (IDbConnection connection = _db.CreateConnection())
                 {
                     connection.Open();
 
-                    using (SqliteCommand command = connection.CreateCommand())
+                    using (IDbCommand command = connection.CreateCommand())
                     {
                         command.CommandText = sql;
                         
@@ -481,7 +474,7 @@ namespace DataAccess.Local
             }
         }
         
-        public static Observation GetObservationById(string connectionString, long id)
+        public Observation GetObservationById(long id)
         {
             Observation o = null;
 
@@ -492,14 +485,14 @@ namespace DataAccess.Local
                       "AND o.Id = @id " +
                       "AND p.Id = o.AuthorId ";
 
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
-                    command.Parameters.Add(new SqliteParameter("@id", id));
+                    command.AddParameter("@id", id);
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())

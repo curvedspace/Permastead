@@ -1,4 +1,3 @@
-﻿using Microsoft.Data.Sqlite;
 
 using System;
 using System.Data;
@@ -8,13 +7,17 @@ using Dapper;
 using Models;
 using System.Text;
 using Common;
-using static System.Reflection.Metadata.BlobBuilder;
+using DataAccess.Infrastructure;
 
-namespace DataAccess.Local
+namespace DataAccess.Repositories
 {
-    public static class ObservationRepository
+    public class ObservationRepository
     {
-        public static List<Observation> GetObservations(string connectionString)
+        private readonly IDbConnectionFactory _db;
+
+        public ObservationRepository(IDbConnectionFactory db) => _db = db;
+
+        public List<Observation> GetObservations()
         {
             var myObs = new List<Observation>();
             Observation o;
@@ -25,7 +28,7 @@ namespace DataAccess.Local
                 "WHERE ct.Id = o.CommentTypeId " +
                 "AND p.Id = o.AuthorId ORDER BY o.Id DESC";
 
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -63,7 +66,7 @@ namespace DataAccess.Local
             }
         }
         
-        public static Observation GetObservationById(string connectionString, long id)
+        public Observation GetObservationById(long id)
         {
             Observation o = null;
 
@@ -74,14 +77,14 @@ namespace DataAccess.Local
                       "AND o.Id = @id " +
                       "AND p.Id = o.AuthorId ";
 
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
-                    command.Parameters.Add(new SqliteParameter("@id", id));
+                    command.AddParameter("@id", id);
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())
@@ -112,7 +115,7 @@ namespace DataAccess.Local
             return o;
         }
 
-        public static Observation GetYearInReviewObservation(string connectionString, int year)
+        public Observation GetYearInReviewObservation(int year)
         {
             Observation o = null;
 
@@ -120,16 +123,20 @@ namespace DataAccess.Local
                       "ct.Description, o.AuthorId, p.FirstName, p.LastName, o.Id " +
                       "FROM Observation o, CommentType ct, Person p " +
                       "WHERE ct.Id = o.CommentTypeId AND ct.code = 'YIR' " +
-                      "AND o.startDate >= '" + year + "-01-01' " +
+                      "AND o.StartDate > @yearStart AND o.StartDate < @nextYearStart " +
                       "AND p.Id = o.AuthorId ORDER BY o.Id DESC";
 
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
+                    // Year in review records start on 1 January. The bounds sit a second before each
+                    // 1 January so a match works whether SQLite stored the date with or without a time.
+                    command.AddParameter("@yearStart", new DateTime(year, 1, 1).AddSeconds(-1));
+                    command.AddParameter("@nextYearStart", new DateTime(year + 1, 1, 1).AddSeconds(-1));
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())
@@ -160,46 +167,26 @@ namespace DataAccess.Local
             return o;
         }
         
-        public static DateTime GetEarliestObservationDate(string connectionString)
+        /// <summary>
+        /// The creation date of the oldest observation, or today if there are none.
+        /// </summary>
+        public DateTime GetEarliestObservationDate()
         {
-            var firstObsDate = DateTime.Today;
-
-            var sql = "SELECT MIN(o.CreationDate) " +
-                      "FROM Observation o ";
-
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
-                connection.Open();
+                // SQLite returns text and PostgreSQL a timestamp; both convert. NULL means no observations.
+                var first = connection.ExecuteScalar<object>("SELECT MIN(o.CreationDate) FROM Observation o");
 
-                using (IDbCommand command = connection.CreateCommand())
-                {
-                    command.CommandText = sql;
-                    var dr = command.ExecuteReader();
-
-                    while (dr.Read())
-                    {
-                        try
-                        {
-                            firstObsDate = Convert.ToDateTime(dr[0].ToString());
-                        }
-                        catch (Exception e)
-                        {
-                            firstObsDate = DateTime.Today;
-                        }
-                        
-                    }
-                }
-
-                return firstObsDate;
+                return first == null || first == DBNull.Value ? DateTime.Today : Convert.ToDateTime(first);
             }
         }
         
-        public static StringBuilder SearchObservations(string connectionString, string searchTerm)
+        public StringBuilder SearchObservations(string searchTerm)
         {
             var sql = "SELECT o.Comment, o.CreationDate FROM Observation o WHERE o.Comment LIKE @pattern ORDER BY o.CreationDate DESC";
             var sb = new StringBuilder();
 
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -220,14 +207,14 @@ namespace DataAccess.Local
             return sb;
         }
 
-        public static List<SearchResult> GetSearchResults(string connectionString, string searchText)
+        public List<SearchResult> GetSearchResults(string searchText)
         {
             var sql = "SELECT o.Comment, o.CreationDate, o.Id, ct.Description " + 
                 "FROM Observation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE @pattern ORDER BY o.CreationDate DESC";
             var results = new List<SearchResult>();
             var pattern = DbCommandExtensions.ContainsPattern(searchText);
 
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -258,7 +245,7 @@ namespace DataAccess.Local
             sql = "SELECT o.Comment, o.CreationDate, o.Id, ct.Description " + 
                   "FROM PersonObservation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE @pattern ORDER BY o.CreationDate DESC";
 
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -288,7 +275,7 @@ namespace DataAccess.Local
             sql = "SELECT o.Comment, o.CreationDate, o.Id, ct.Description " + 
                   "FROM InventoryObservation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE @pattern ORDER BY o.CreationDate DESC";
 
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -319,7 +306,7 @@ namespace DataAccess.Local
             sql = "SELECT o.Comment, o.CreationDate, o.Id, ct.Description " + 
                   "FROM AnimalObservation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE @pattern ORDER BY o.CreationDate DESC";
 
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -350,7 +337,7 @@ namespace DataAccess.Local
             sql = "SELECT o.Comment, o.CreationDate, o.Id, ct.Description " + 
                   "FROM SeedPacketObservation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE @pattern ORDER BY o.CreationDate DESC";
 
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -381,7 +368,7 @@ namespace DataAccess.Local
             sql = "SELECT o.Comment, o.CreationDate, o.Id, ct.Description " + 
                   "FROM PlantingObservation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE @pattern ORDER BY o.CreationDate DESC";
 
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -411,25 +398,25 @@ namespace DataAccess.Local
             return results;
         }
         
-        public static bool InsertObservation(string connectionString, Observation obs)
+        public bool InsertObservation(Observation obs)
         {
             var rtnValue = false;
 
             var sql = "INSERT INTO Observation (Comment, CreationDate, StartDate, EndDate, CommentTypeId, AuthorId) " +
-                "VALUES($comment, CURRENT_DATE, $startDate, $endDate, $commentTypeId, $authorId) ";
+                "VALUES(:comment, CURRENT_DATE, :startDate, :endDate, :commentTypeId, :authorId) ";
 
-            using (var connection = new SqliteConnection(connectionString))
+            using (var connection = _db.CreateConnection())
             {
                 connection.Open();
 
-                using (var command = connection.CreateCommand())
+                using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
-                    command.Parameters.AddWithValue("$comment", obs.Comment);
-                    command.Parameters.AddWithValue("$startDate", obs.StartDate);
-                    command.Parameters.AddWithValue("$endDate", obs.EndDate);
-                    command.Parameters.AddWithValue("$commentTypeId", obs.CommentType!.Id);
-                    command.Parameters.AddWithValue("$authorId", obs.Author!.Id);
+                    command.AddParameter(":comment", obs.Comment);
+                    command.AddParameter(":startDate", obs.StartDate);
+                    command.AddParameter(":endDate", obs.EndDate);
+                    command.AddParameter(":commentTypeId", obs.CommentType!.Id);
+                    command.AddParameter(":authorId", obs.Author!.Id);
 
                     rtnValue = (command.ExecuteNonQuery() == 1);
                 }
@@ -438,11 +425,11 @@ namespace DataAccess.Local
             return rtnValue;
         }
 
-        public static bool Insert(string connectionString,Observation observation)
+        public bool Insert(Observation observation)
         {
             try
             {
-                using (IDbConnection db = new SqliteConnection(connectionString))
+                using (IDbConnection db = _db.CreateConnection())
                 {
                     string sqlQuery = "INSERT INTO Observation (Comment, CreationDate, StartDate, EndDate, CommentTypeId, AuthorId) " +
                         "VALUES(@Comment, CURRENT_DATE, @StartDate, @EndDate, @CommentTypeId, @AuthorId);";
@@ -456,11 +443,11 @@ namespace DataAccess.Local
             }
         }
         
-        public static bool UpdateObservation(string connectionString, Observation observation)
+        public bool UpdateObservation(Observation observation)
         {
             try
             {
-                using (IDbConnection db = new SqliteConnection(connectionString))
+                using (IDbConnection db = _db.CreateConnection())
                 {
                     string sqlQuery =
                         "UPDATE Observation SET CreationDate = @CreationDate, Comment = @Comment, CommentTypeId = @CommentTypeId, AuthorId = @AuthorId " +

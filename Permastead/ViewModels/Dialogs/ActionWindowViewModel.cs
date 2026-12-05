@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
-using DataAccess.Local;
 using Models;
 using Permastead.ViewModels.Views;
 using Serilog;

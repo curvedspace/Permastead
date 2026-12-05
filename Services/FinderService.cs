@@ -1,4 +1,3 @@
-using DataAccess;
 using Models;
 
 namespace Services;
@@ -13,14 +12,7 @@ public class FinderService
         if (!string.IsNullOrWhiteSpace(searchText))
         {
             // start with observations
-            if (mode == ServiceMode.Local)
-            {
-                items = DataAccess.Local.ObservationRepository.GetSearchResults(DataConnection.GetLocalDataSource(),  searchText);
-            }
-            else
-            {
-                items = DataAccess.Server.ObservationRepository.GetSearchResults(DataConnection.GetServerConnectionString(),  searchText);
-            }
+            items = new DataAccess.Repositories.ObservationRepository(mode.Connections()).GetSearchResults(searchText);
             
             //search ToDos
             items.AddRange(new DataAccess.Repositories.ToDoRepository(mode.Connections()).GetSearchResults(searchText));
@@ -29,14 +21,7 @@ public class FinderService
             items.AddRange(new DataAccess.Repositories.PlantRepository(mode.Connections()).GetSearchResults(searchText));
             
             //now inventory
-            if (mode == ServiceMode.Local)
-            {
-                items.AddRange(DataAccess.Local.InventoryRepository.GetSearchResults(DataConnection.GetLocalDataSource(),  searchText));
-            }
-            else
-            {
-                items.AddRange(DataAccess.Server.InventoryRepository.GetSearchResults(DataConnection.GetServerConnectionString(),  searchText));
-            }
+            items.AddRange(new DataAccess.Repositories.InventoryRepository(mode.Connections()).GetSearchResults(searchText));
             
             //now procedures
             items.AddRange(new DataAccess.Repositories.ProceduresRepository(mode.Connections()).GetSearchResults(searchText));
@@ -45,14 +30,7 @@ public class FinderService
             items.AddRange(new DataAccess.Repositories.AnEventRepository(mode.Connections()).GetSearchResults(searchText));
             
             //now people
-            if (mode == ServiceMode.Local)
-            {
-                items.AddRange(DataAccess.Local.PersonRepository.GetSearchResults(DataConnection.GetLocalDataSource(),  searchText));
-            }
-            else
-            {
-                items.AddRange(DataAccess.Server.PersonRepository.GetSearchResults(DataConnection.GetServerConnectionString(),  searchText));
-            }
+            items.AddRange(new DataAccess.Repositories.PersonRepository(mode.Connections()).GetSearchResults(searchText));
         }
         
         
