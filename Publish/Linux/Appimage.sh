@@ -57,8 +57,8 @@ chmod 755 "$APP_OUTPUT_PATH/$APP_NAME/AppRun"
 #cp "../../NOTICE.txt" "$APP_OUTPUT_PATH/NOTICE.txt"
 #cp "../../LICENSE.txt" "$APP_OUTPUT_PATH/LICENSE.txt"
 
-#VERSION=$(cat ../version.txt | sed 's/ *$//g' | sed 's/\r//' | sed ':a;N;$!ba;s/\n//g')
-VERSION="0.1"
+# Version comes from Directory.Build.props (single source of truth).
+VERSION=$(cd "$ORIGIN/../.." && dotnet msbuild Permastead.Desktop/Permastead.Desktop.csproj -getProperty:Version)
 
 cd "$APP_OUTPUT_PATH"
 

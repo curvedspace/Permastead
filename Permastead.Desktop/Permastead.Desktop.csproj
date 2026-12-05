@@ -8,9 +8,6 @@
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <StartupObject></StartupObject>
-    <AssemblyVersion>1.0.0</AssemblyVersion>
-    <FileVersion>1.0.0</FileVersion>
-    <Version>1.0.0</Version>
     <PublishSingleFile>true</PublishSingleFile>
     <ApplicationIcon>..\Permastead\Assets\permastead.ico</ApplicationIcon>
   </PropertyGroup>

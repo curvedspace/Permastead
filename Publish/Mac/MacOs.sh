@@ -40,7 +40,8 @@ mkdir "$APP_OUTPUT_PATH/$APP_NAME/Contents"
 mkdir "$APP_OUTPUT_PATH/$APP_NAME/Contents/MacOS"
 mkdir "$APP_OUTPUT_PATH/$APP_NAME/Contents/Resources"
 
-VERSION=$(cat ../version.txt | sed 's/ *$//g' | sed 's/\r//' | sed ':a;N;$!ba;s/\n//g')
+# Version comes from Directory.Build.props (single source of truth).
+VERSION=$(cd "$ORIGIN/../.." && dotnet msbuild Permastead.Desktop/Permastead.Desktop.csproj -getProperty:Version)
 
 cp "$INFO_PLIST" "$APP_OUTPUT_PATH/$APP_NAME/Contents/InfoTEMP.plist"
 
