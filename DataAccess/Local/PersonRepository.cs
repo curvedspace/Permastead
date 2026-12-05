@@ -105,7 +105,7 @@ namespace DataAccess.Local
             var sql = "SELECT i.Id, (i.firstname || ' ' || i.lastname) as Description, " +
                       "i.CreationDate, i.EndDate  " +
                       "FROM Person i " +
-                      "WHERE lower(i.firstname) LIKE '%" + searchText.ToLowerInvariant() + "%' OR lower(i.lastname) LIKE '%" + searchText.ToLowerInvariant() + "%' " +
+                      "WHERE lower(i.firstname) LIKE @pattern OR lower(i.lastname) LIKE @pattern " +
                       "ORDER BY i.CreationDate DESC";
 
             using (IDbConnection connection = new SqliteConnection(connectionString))
@@ -115,6 +115,7 @@ namespace DataAccess.Local
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
+                    command.AddParameter("@pattern", DbCommandExtensions.ContainsPattern(searchText));
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())

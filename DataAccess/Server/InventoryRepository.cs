@@ -159,8 +159,9 @@ public static class InventoryRepository
                 "i.Room, i.Quantity, i.ForSale " +
                 "FROM Inventory i, Person p " +
                 "WHERE i.AuthorId = p.Id " +
-                "AND lower(i.Description) LIKE '%" + searchText.ToLowerInvariant() + "%' " +
+                "AND lower(i.Description) LIKE @pattern " +
                 "ORDER BY i.CreationDate DESC";
+            var pattern = DbCommandExtensions.ContainsPattern(searchText);
 
             using (IDbConnection connection = new NpgsqlConnection(connectionString))
             {
@@ -169,6 +170,7 @@ public static class InventoryRepository
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
+                    command.AddParameter("@pattern", pattern);
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())
@@ -192,7 +194,7 @@ public static class InventoryRepository
                 "i.Room, i.Quantity, i.ForSale " +
                 "FROM Inventory i, Person p " +
                 "WHERE i.AuthorId = p.Id " +
-                "AND lower(i.Brand) LIKE '%" + searchText.ToLowerInvariant() + "%' " +
+                "AND lower(i.Brand) LIKE @pattern " +
                 "ORDER BY i.CreationDate DESC";
 
             using (IDbConnection connection = new NpgsqlConnection(connectionString))
@@ -202,6 +204,7 @@ public static class InventoryRepository
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
+                    command.AddParameter("@pattern", pattern);
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())
@@ -225,7 +228,7 @@ public static class InventoryRepository
                   "i.Room, i.Quantity, i.ForSale " +
                   "FROM Inventory i, Person p " +
                   "WHERE i.AuthorId = p.Id " +
-                  "AND lower(i.Notes) LIKE '%" + searchText.ToLowerInvariant() + "%' " +
+                  "AND lower(i.Notes) LIKE @pattern " +
                   "ORDER BY i.CreationDate DESC";
 
             using (IDbConnection connection = new NpgsqlConnection(connectionString))
@@ -235,6 +238,7 @@ public static class InventoryRepository
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
+                    command.AddParameter("@pattern", pattern);
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())

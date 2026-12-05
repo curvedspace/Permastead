@@ -94,7 +94,7 @@ public class AnEventRepository
         var sql = "SELECT i.Id, i.Description, " +
                   "i.CreationDate, i.EndDate, i.LastUpdatedDate  " +
                   "FROM Event i " +
-                  "WHERE lower(i.Description) LIKE '%" + searchText.ToLowerInvariant() + "%' " +
+                  "WHERE lower(i.Description) LIKE @pattern " +
                   "ORDER BY i.CreationDate DESC";
 
         using (IDbConnection connection = new SqliteConnection(connectionString))
@@ -104,6 +104,7 @@ public class AnEventRepository
             using (IDbCommand command = connection.CreateCommand())
             {
                 command.CommandText = sql;
+                command.AddParameter("@pattern", DbCommandExtensions.ContainsPattern(searchText));
                 var dr = command.ExecuteReader();
 
                 while (dr.Read())

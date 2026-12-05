@@ -189,7 +189,7 @@ namespace DataAccess.Server
 
         public static StringBuilder SearchObservations(string connectionString, string searchTerm)
         {
-            var sql = "SELECT o.Comment, o.CreationDate FROM Observation o, CommentType ct WHERE o.Comment LIKE '%" + searchTerm + "%' ORDER BY o.CreationDate DESC";
+            var sql = "SELECT o.Comment, o.CreationDate FROM Observation o WHERE o.Comment LIKE @pattern ORDER BY o.CreationDate DESC";
             var sb = new StringBuilder();
 
             using (IDbConnection connection = new NpgsqlConnection(connectionString))
@@ -199,6 +199,7 @@ namespace DataAccess.Server
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
+                    command.AddParameter("@pattern", DbCommandExtensions.ContainsPattern(searchTerm, lowerCase: false));
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())
@@ -219,8 +220,9 @@ namespace DataAccess.Server
         /// <returns></returns>
         public static List<SearchResult> GetSearchResults(string connectionString, string searchText)
         {
-            var sql = "SELECT o.Comment, o.CreationDate, o.Id, ct.Description FROM Observation o, CommentType ct  WHERE  ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE '%" + searchText.ToLowerInvariant() + "%' ORDER BY o.CreationDate DESC";
+            var sql = "SELECT o.Comment, o.CreationDate, o.Id, ct.Description FROM Observation o, CommentType ct  WHERE  ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE @pattern ORDER BY o.CreationDate DESC";
             var results = new List<SearchResult>();
+            var pattern = DbCommandExtensions.ContainsPattern(searchText);
 
             using (IDbConnection connection = new NpgsqlConnection(connectionString))
             {
@@ -229,6 +231,7 @@ namespace DataAccess.Server
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
+                    command.AddParameter("@pattern", pattern);
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())
@@ -249,8 +252,7 @@ namespace DataAccess.Server
             
             // person
             sql = "SELECT o.Comment, o.CreationDate, o.Id, ct.Description " + 
-                  "FROM PersonObservation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE '%" + searchText.ToLowerInvariant() + "%' ORDER BY o.CreationDate DESC"; 
-            results = new List<SearchResult>();
+                  "FROM PersonObservation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE @pattern ORDER BY o.CreationDate DESC";
 
             using (IDbConnection connection = new NpgsqlConnection(connectionString))
             {
@@ -259,6 +261,7 @@ namespace DataAccess.Server
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
+                    command.AddParameter("@pattern", pattern);
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())
@@ -280,7 +283,7 @@ namespace DataAccess.Server
             
             // inventory
             sql = "SELECT o.Comment, o.CreationDate, o.Id, ct.Description " + 
-                  "FROM InventoryObservation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE '%" + searchText.ToLowerInvariant() + "%' ORDER BY o.CreationDate DESC"; 
+                  "FROM InventoryObservation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE @pattern ORDER BY o.CreationDate DESC";
 
             using (IDbConnection connection = new NpgsqlConnection(connectionString))
             {
@@ -289,6 +292,7 @@ namespace DataAccess.Server
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
+                    command.AddParameter("@pattern", pattern);
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())
@@ -310,7 +314,7 @@ namespace DataAccess.Server
             
             // animals
             sql = "SELECT o.Comment, o.CreationDate, o.Id, ct.Description " + 
-                  "FROM AnimalObservation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE '%" + searchText.ToLowerInvariant() + "%' ORDER BY o.CreationDate DESC"; 
+                  "FROM AnimalObservation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE @pattern ORDER BY o.CreationDate DESC";
 
             using (IDbConnection connection = new NpgsqlConnection(connectionString))
             {
@@ -319,6 +323,7 @@ namespace DataAccess.Server
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
+                    command.AddParameter("@pattern", pattern);
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())
@@ -340,7 +345,7 @@ namespace DataAccess.Server
             
             // seed packet
             sql = "SELECT o.Comment, o.CreationDate, o.Id, ct.Description " + 
-                  "FROM SeedPacketObservation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE '%" + searchText.ToLowerInvariant() + "%' ORDER BY o.CreationDate DESC"; 
+                  "FROM SeedPacketObservation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE @pattern ORDER BY o.CreationDate DESC";
 
             using (IDbConnection connection = new NpgsqlConnection(connectionString))
             {
@@ -349,6 +354,7 @@ namespace DataAccess.Server
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
+                    command.AddParameter("@pattern", pattern);
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())
@@ -370,7 +376,7 @@ namespace DataAccess.Server
             
             // planting
             sql = "SELECT o.Comment, o.CreationDate, o.Id, ct.Description " + 
-                  "FROM PlantingObservation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE '%" + searchText.ToLowerInvariant() + "%' ORDER BY o.CreationDate DESC"; 
+                  "FROM PlantingObservation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE @pattern ORDER BY o.CreationDate DESC";
 
             using (IDbConnection connection = new NpgsqlConnection(connectionString))
             {
@@ -379,6 +385,7 @@ namespace DataAccess.Server
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
+                    command.AddParameter("@pattern", pattern);
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())

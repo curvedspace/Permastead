@@ -196,7 +196,7 @@ namespace DataAccess.Local
         
         public static StringBuilder SearchObservations(string connectionString, string searchTerm)
         {
-            var sql = "SELECT o.Comment, o.CreationDate FROM Observation o WHERE o.Comment LIKE '%" + searchTerm + "%' ORDER BY o.CreationDate DESC";
+            var sql = "SELECT o.Comment, o.CreationDate FROM Observation o WHERE o.Comment LIKE @pattern ORDER BY o.CreationDate DESC";
             var sb = new StringBuilder();
 
             using (IDbConnection connection = new SqliteConnection(connectionString))
@@ -206,6 +206,7 @@ namespace DataAccess.Local
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
+                    command.AddParameter("@pattern", DbCommandExtensions.ContainsPattern(searchTerm, lowerCase: false));
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())
@@ -222,8 +223,9 @@ namespace DataAccess.Local
         public static List<SearchResult> GetSearchResults(string connectionString, string searchText)
         {
             var sql = "SELECT o.Comment, o.CreationDate, o.Id, ct.Description " + 
-                "FROM Observation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE '%" + searchText.ToLowerInvariant() + "%' ORDER BY o.CreationDate DESC"; 
+                "FROM Observation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE @pattern ORDER BY o.CreationDate DESC";
             var results = new List<SearchResult>();
+            var pattern = DbCommandExtensions.ContainsPattern(searchText);
 
             using (IDbConnection connection = new SqliteConnection(connectionString))
             {
@@ -232,6 +234,7 @@ namespace DataAccess.Local
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
+                    command.AddParameter("@pattern", pattern);
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())
@@ -253,7 +256,7 @@ namespace DataAccess.Local
 
             
             sql = "SELECT o.Comment, o.CreationDate, o.Id, ct.Description " + 
-                  "FROM PersonObservation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE '%" + searchText.ToLowerInvariant() + "%' ORDER BY o.CreationDate DESC"; 
+                  "FROM PersonObservation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE @pattern ORDER BY o.CreationDate DESC";
 
             using (IDbConnection connection = new SqliteConnection(connectionString))
             {
@@ -262,6 +265,7 @@ namespace DataAccess.Local
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
+                    command.AddParameter("@pattern", pattern);
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())
@@ -282,7 +286,7 @@ namespace DataAccess.Local
             
             // inventory
             sql = "SELECT o.Comment, o.CreationDate, o.Id, ct.Description " + 
-                  "FROM InventoryObservation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE '%" + searchText.ToLowerInvariant() + "%' ORDER BY o.CreationDate DESC"; 
+                  "FROM InventoryObservation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE @pattern ORDER BY o.CreationDate DESC";
 
             using (IDbConnection connection = new SqliteConnection(connectionString))
             {
@@ -291,6 +295,7 @@ namespace DataAccess.Local
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
+                    command.AddParameter("@pattern", pattern);
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())
@@ -312,7 +317,7 @@ namespace DataAccess.Local
             
             // animals
             sql = "SELECT o.Comment, o.CreationDate, o.Id, ct.Description " + 
-                  "FROM AnimalObservation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE '%" + searchText.ToLowerInvariant() + "%' ORDER BY o.CreationDate DESC"; 
+                  "FROM AnimalObservation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE @pattern ORDER BY o.CreationDate DESC";
 
             using (IDbConnection connection = new SqliteConnection(connectionString))
             {
@@ -321,6 +326,7 @@ namespace DataAccess.Local
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
+                    command.AddParameter("@pattern", pattern);
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())
@@ -342,7 +348,7 @@ namespace DataAccess.Local
             
             // seed packet
             sql = "SELECT o.Comment, o.CreationDate, o.Id, ct.Description " + 
-                  "FROM SeedPacketObservation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE '%" + searchText.ToLowerInvariant() + "%' ORDER BY o.CreationDate DESC"; 
+                  "FROM SeedPacketObservation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE @pattern ORDER BY o.CreationDate DESC";
 
             using (IDbConnection connection = new SqliteConnection(connectionString))
             {
@@ -351,6 +357,7 @@ namespace DataAccess.Local
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
+                    command.AddParameter("@pattern", pattern);
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())
@@ -372,7 +379,7 @@ namespace DataAccess.Local
             
             // planting
             sql = "SELECT o.Comment, o.CreationDate, o.Id, ct.Description " + 
-                  "FROM PlantingObservation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE '%" + searchText.ToLowerInvariant() + "%' ORDER BY o.CreationDate DESC"; 
+                  "FROM PlantingObservation o, CommentType ct WHERE ct.Id = o.CommentTypeId AND lower(o.Comment) LIKE @pattern ORDER BY o.CreationDate DESC";
 
             using (IDbConnection connection = new SqliteConnection(connectionString))
             {
@@ -381,6 +388,7 @@ namespace DataAccess.Local
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
+                    command.AddParameter("@pattern", pattern);
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())

@@ -452,3 +452,8 @@ $RECYCLE.BIN/
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
+
+# Permastead: license keys and publish outputs
+*.lic
+*.AppImage
+Publish/Linux/Build/

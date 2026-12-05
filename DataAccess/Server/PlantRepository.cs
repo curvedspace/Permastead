@@ -134,8 +134,9 @@ namespace DataAccess.Server
                       "per.FirstName, per.LastName, p.Id, p.code " +
                       "FROM Plant p, Person per " + 
                       "WHERE per.Id = p.AuthorId AND (p.EndDate is null OR p.EndDate > CURRENT_DATE+1) " + 
-                      "AND lower(p.Comment) LIKE '%" + searchText.ToLowerInvariant() + "%' " +
+                      "AND lower(p.Comment) LIKE @pattern " +
                       "ORDER BY p.CreationDate DESC";
+            var pattern = DbCommandExtensions.ContainsPattern(searchText);
 
             using (IDbConnection connection = new NpgsqlConnection(connectionString))
             {
@@ -144,6 +145,7 @@ namespace DataAccess.Server
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
+                    command.AddParameter("@pattern", pattern);
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())
@@ -166,7 +168,7 @@ namespace DataAccess.Server
                   "per.FirstName, per.LastName, p.Id, p.code, p.tags " +
                   "FROM Plant p, Person per " + 
                   "WHERE per.Id = p.AuthorId AND (p.EndDate is null OR p.EndDate > CURRENT_DATE+1) " + 
-                  "AND lower(p.Tags) LIKE '%" + searchText.ToLowerInvariant() + "%' " +
+                  "AND lower(p.Tags) LIKE @pattern " +
                   "ORDER BY p.CreationDate DESC";
 
             using (IDbConnection connection = new NpgsqlConnection(connectionString))
@@ -176,6 +178,7 @@ namespace DataAccess.Server
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
+                    command.AddParameter("@pattern", pattern);
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())
@@ -198,7 +201,7 @@ namespace DataAccess.Server
                   "per.FirstName, per.LastName, p.Id, p.code " +
                   "FROM Plant p, Person per " + 
                   "WHERE per.Id = p.AuthorId AND (p.EndDate is null OR p.EndDate > CURRENT_DATE+1) " + 
-                  "AND lower(p.Description) LIKE '%" + searchText.ToLowerInvariant() + "%' " +
+                  "AND lower(p.Description) LIKE @pattern " +
                   "ORDER BY p.CreationDate DESC";
 
             using (IDbConnection connection = new NpgsqlConnection(connectionString))
@@ -208,6 +211,7 @@ namespace DataAccess.Server
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
+                    command.AddParameter("@pattern", pattern);
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())
@@ -230,7 +234,7 @@ namespace DataAccess.Server
                   "per.FirstName, per.LastName, p.Id, p.code " +
                   "FROM Plant p, Person per " + 
                   "WHERE per.Id = p.AuthorId AND (p.EndDate is null OR p.EndDate > CURRENT_DATE+1) " + 
-                  "AND lower(p.Family) LIKE '%" + searchText.ToLowerInvariant() + "%' " +
+                  "AND lower(p.Family) LIKE @pattern " +
                   "ORDER BY p.CreationDate DESC";
 
             using (IDbConnection connection = new NpgsqlConnection(connectionString))
@@ -240,6 +244,7 @@ namespace DataAccess.Server
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
+                    command.AddParameter("@pattern", pattern);
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())

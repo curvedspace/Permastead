@@ -129,8 +129,9 @@ public static class ProceduresRepository
             "i.CreationDate, i.EndDate, i.LastUpdated, i.AuthorId, p.FirstName, p.LastName  " +
             "FROM Procedure i, Person p " +
             "WHERE i.AuthorId = p.Id " +
-            "AND lower(i.Category) LIKE '%" + searchText.ToLowerInvariant() + "%' " +
+            "AND lower(i.Category) LIKE @pattern " +
             "ORDER BY i.CreationDate DESC";
+        var pattern = DbCommandExtensions.ContainsPattern(searchText);
 
         using (IDbConnection connection = new NpgsqlConnection(connectionString))
         {
@@ -139,6 +140,7 @@ public static class ProceduresRepository
             using (IDbCommand command = connection.CreateCommand())
             {
                 command.CommandText = sql;
+                command.AddParameter("@pattern", pattern);
                 var dr = command.ExecuteReader();
 
                 while (dr.Read())
@@ -161,7 +163,7 @@ public static class ProceduresRepository
                   "i.CreationDate, i.EndDate, i.LastUpdated, i.AuthorId, p.FirstName, p.LastName  " +
                   "FROM Procedure i, Person p " +
                   "WHERE i.AuthorId = p.Id " +
-                  "AND lower(i.Name) LIKE '%" + searchText.ToLowerInvariant() + "%' " +
+                  "AND lower(i.Name) LIKE @pattern " +
                   "ORDER BY i.CreationDate DESC";
 
         using (IDbConnection connection = new NpgsqlConnection(connectionString))
@@ -171,6 +173,7 @@ public static class ProceduresRepository
             using (IDbCommand command = connection.CreateCommand())
             {
                 command.CommandText = sql;
+                command.AddParameter("@pattern", pattern);
                 var dr = command.ExecuteReader();
 
                 while (dr.Read())
@@ -193,7 +196,7 @@ public static class ProceduresRepository
               "i.CreationDate, i.EndDate, i.LastUpdated, i.AuthorId, p.FirstName, p.LastName  " +
               "FROM Procedure i, Person p " +
               "WHERE i.AuthorId = p.Id " +
-              "AND lower(i.Content) LIKE '%" + searchText.ToLowerInvariant() + "%' " +
+              "AND lower(i.Content) LIKE @pattern " +
               "ORDER BY i.CreationDate DESC";
 
         using (IDbConnection connection = new NpgsqlConnection(connectionString))
@@ -203,6 +206,7 @@ public static class ProceduresRepository
             using (IDbCommand command = connection.CreateCommand())
             {
                 command.CommandText = sql;
+                command.AddParameter("@pattern", pattern);
                 var dr = command.ExecuteReader();
 
                 while (dr.Read())

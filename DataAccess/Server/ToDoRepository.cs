@@ -152,7 +152,7 @@ namespace DataAccess.Server
                 "WHERE td.ToDoTypeId = tdt.Id " +
                 "AND td.ToDoStatusId = tds.Id " +
                 "AND td.AssignerId = p1.Id " +
-                "AND lower(td.Description) LIKE '%" + searchText.ToLowerInvariant() + "%'" +
+                "AND lower(td.Description) LIKE @pattern " +
                 "AND td.AssigneeId = p2.Id ORDER BY td.DueDate DESC";
 
             using (IDbConnection connection = new NpgsqlConnection(connectionString))
@@ -162,6 +162,7 @@ namespace DataAccess.Server
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
+                    command.AddParameter("@pattern", DbCommandExtensions.ContainsPattern(searchText));
                     var dr = command.ExecuteReader();
 
                     while (dr.Read())
