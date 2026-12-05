@@ -323,5 +323,49 @@ public class RepositoryTests : IDisposable
         Assert.Equal("Good germination", Assert.Single(packets.GetAllObservationsForSeedPacket(fromId.Id)).Comment);
     }
 
+    [Fact]
+    public void Plantings_RoundTripFlagsUpdateObservationsAndDelete()
+    {
+        using (var connection = _db.Connections.CreateConnection())
+            connection.Execute(
+                "INSERT INTO Plant (Id, Code, Description, StartDate, AuthorId) VALUES (1, 'KALE', 'Kale', CURRENT_DATE, 1);" +
+                "INSERT INTO Vendor (Id, Code, Description, StartDate) VALUES (1, 'V', 'Seed Co', CURRENT_DATE);" +
+                "INSERT INTO Seasonality (Id, Code, Description, StartDate) VALUES (1, 'A', 'Annual', CURRENT_DATE);" +
+                "INSERT INTO SeedPacket (Id, Description, PlantId, VendorId, SeasonalityId, AuthorId, DaysToHarvest, StartDate) VALUES (1, 'Kale seeds', 1, 1, 1, 1, 60, CURRENT_DATE);" +
+                "INSERT INTO GardenBed (Id, Code, Description, StartDate) VALUES (1, 'N', 'North bed', CURRENT_DATE);" +
+                "INSERT INTO PlantingState (Id, Code, Description, StartDate) VALUES (1, 'GROW', 'Growing', CURRENT_DATE);");
+
+        var plantings = new PlantingsRepository(_db.Connections);
+        var planting = new Planting { Description = "Kale row", StartDate = DateTime.Today, EndDate = DateTime.MaxValue, IsStaged = true };
+        planting.Plant.Id = 1;
+        planting.SeedPacket.Id = 1;
+        planting.Bed.Id = 1;
+        planting.State.Id = 1;
+        planting.Author = new Person { Id = 1 };
+        Assert.True(plantings.Insert(planting));
+
+        var saved = Assert.Single(plantings.GetAllPlantings());
+        Assert.True(saved.IsStaged);
+        Assert.False(saved.IsPlanted);
+        Assert.Equal("North bed", saved.Bed.Description);
+
+        saved.IsPlanted = true;
+        saved.Author = new Person { Id = 1 };
+        Assert.True(plantings.Update(saved));
+        Assert.True(plantings.GetPlantingFromId(saved.Id).IsPlanted);
+        Assert.Single(plantings.GetAllForPlant(1));
+
+        var obs = new PlantingObservation { Planting = saved, Comment = "Sprouted", CommentType = new CommentType { Id = 8 }, Author = new Person { Id = 1 } };
+        Assert.True(plantings.InsertPlantingObservation(obs));
+        var savedObs = Assert.Single(plantings.GetAllObservationsForPlanting(saved.Id));
+
+        Assert.True(plantings.UpdatePlantingObservation(new Observation { Id = savedObs.Id, Comment = "Sprouted well" }));
+        Assert.Equal("Sprouted well", Assert.Single(plantings.GetAllPlantingObservations()).Comment);
+        Assert.Equal("Sprouted well", plantings.GetObservationById(savedObs.Id).Comment);
+
+        Assert.True(plantings.Delete(saved));
+        Assert.Empty(plantings.GetAllPlantings());
+    }
+
     public void Dispose() => _db.Dispose();
 }

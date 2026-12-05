@@ -1,16 +1,23 @@
 using Dapper;
-using Microsoft.Data.Sqlite;
+using DataAccess.Infrastructure;
 
 using System.Data;
 
 using Models;
 
 
-namespace DataAccess.Local;
+namespace DataAccess.Repositories;
 
-public static class PlantingsRepository
+public class PlantingsRepository
 {
-    public static List<Planting> GetAllPlantings(string connectionString, bool byPlantedDate = false)
+    private readonly IDbConnectionFactory _db;
+
+    public PlantingsRepository(IDbConnectionFactory db) => _db = db;
+
+    // IsPlanted/IsStaged are INTEGER 0/1 in SQLite and BOOLEAN in PostgreSQL.
+    private static bool ReadFlag(object value) => value != DBNull.Value && Convert.ToBoolean(value);
+
+    public List<Planting> GetAllPlantings(bool byPlantedDate = false)
     {
         var plantings = new List<Planting>();
         Planting planting;
@@ -37,7 +44,7 @@ public static class PlantingsRepository
         }
 
 
-        using (IDbConnection connection = new SqliteConnection(connectionString))
+        using (IDbConnection connection = _db.CreateConnection())
         {
             connection.Open();
 
@@ -89,10 +96,10 @@ public static class PlantingsRepository
                         planting.SeedPacket.Seasonality.Code = dr[25].ToString();
                         planting.SeedPacket.Seasonality.Description = dr[26].ToString();
                     }
-                    
-                    planting.IsPlanted = dr[27].ToString() == "1";
-                    planting.IsStaged = dr[28].ToString() == "1";
 
+                    planting.IsPlanted = ReadFlag(dr[27]);
+                    planting.IsStaged = ReadFlag(dr[28]);
+                    
                     plantings.Add(planting);
                 }
             }
@@ -101,7 +108,7 @@ public static class PlantingsRepository
         }
     }
 
-    public static List<Planting> GetAllForPlant(string connectionString, long plantId)
+    public List<Planting> GetAllForPlant(long plantId)
     {
         var plantings = new List<Planting>();
         Planting planting;
@@ -121,14 +128,14 @@ public static class PlantingsRepository
         sql = sql + " ORDER BY p.StartDate DESC ";
        
 
-        using (IDbConnection connection = new SqliteConnection(connectionString))
+        using (IDbConnection connection = _db.CreateConnection())
         {
             connection.Open();
 
             using (IDbCommand command = connection.CreateCommand())
             {
                 command.CommandText = sql;
-                command.Parameters.Add(new SqliteParameter("@id", plantId));
+                command.AddParameter("@id", plantId);
                 
                 var dr = command.ExecuteReader();
 
@@ -169,8 +176,8 @@ public static class PlantingsRepository
                     planting.State.Code = dr[22].ToString();
                     planting.State.Description = dr[23].ToString();
                     
-                    planting.IsPlanted = dr[24].ToString() == "1";
-                    planting.IsStaged = dr[25].ToString() == "1";
+                    planting.IsPlanted = ReadFlag(dr[24]);
+                    planting.IsStaged = ReadFlag(dr[25]);
                     
                     plantings.Add(planting);
                 }
@@ -180,7 +187,7 @@ public static class PlantingsRepository
         }
     }
     
-    public static Planting GetPlantingFromId(string connectionString, long id)
+    public Planting GetPlantingFromId(long id)
     {        
         Planting planting = new Planting();
 
@@ -188,7 +195,7 @@ public static class PlantingsRepository
         "p.CreationDate, p.StartDate, p2.Id, p2.FirstName, p2.LastName, p.Comment,  " +
         "gb.Id, gb.Code as gbcode, gb.Description as gbdesc,  " +
         "sp.Id , sp.DaysToHarvest, sp.Description as PacketDesc,  " +
-        "v.Id, v.Code, v.Description as VendorDesc, p.EndDate, p.YieldRating , ps.Id, ps.Code, ps.Description, " + 
+        "v.Id, v.Code, v.Description as VendorDesc, p.EndDate, p.YieldRating , ps.Id, ps.Code, ps.Description, " +
         "p.IsPlanted, p.IsStaged " +
         "FROM Planting p, Person p2, Plant p3, GardenBed gb, SeedPacket sp, Vendor v , PlantingState ps  " + 
         "WHERE p.AuthorId = p2.Id AND p.GardenBedId = gb.Id  " +
@@ -196,14 +203,14 @@ public static class PlantingsRepository
         "AND p.Id = @id " + 
         "AND p.SeedPacketId = sp.Id AND sp.VendorId = v.Id ORDER BY p.StartDate ";
 
-        using (IDbConnection connection = new SqliteConnection(connectionString))
+        using (IDbConnection connection = _db.CreateConnection())
         {
             connection.Open();
 
             using (IDbCommand command = connection.CreateCommand())
             {
                 command.CommandText = sql;
-                command.Parameters.Add(new SqliteParameter("@id", id));
+                command.AddParameter("@id", id);
 
                 var dr = command.ExecuteReader();
 
@@ -244,8 +251,8 @@ public static class PlantingsRepository
                     planting.State.Code = dr[22].ToString();
                     planting.State.Description = dr[23].ToString();
                     
-                    planting.IsPlanted = dr[24].ToString() == "1";
-                    planting.IsStaged = dr[25].ToString() == "1";
+                    planting.IsPlanted = ReadFlag(dr[24]);
+                    planting.IsStaged = ReadFlag(dr[25]);
 
                 }
             }
@@ -254,41 +261,11 @@ public static class PlantingsRepository
         }
     }
 
-    public static List<long> GetAllActivePlantingIds(string connectionString)
-    {
-        var plantings = new List<long>();
-
-        var sql = "SELECT DISTINCT sp.Id FROM Planting p, SeedPacket sp WHERE p.SeedPacketId = sp.Id AND p.EndDate > Date(); ";
-
-        using (IDbConnection connection = new SqliteConnection(connectionString))
-        {
-            connection.Open();
-
-            using (IDbCommand command = connection.CreateCommand())
-            {
-                command.CommandText = sql;
-                var dr = command.ExecuteReader();
-                long currentId;
-
-                while (dr.Read())
-                {
-
-                    currentId = Convert.ToInt64(dr[0].ToString());
-                    
-                    if (!plantings.Contains(currentId))
-                        plantings.Add(currentId);
-                }
-            }
-
-            return plantings;
-        }
-    }
-
-    public static bool Insert(Planting planting)
+    public bool Insert(Planting planting)
     {
         try
         {
-            using (IDbConnection db = new SqliteConnection(DataConnection.GetLocalDataSource()))
+            using (IDbConnection db = _db.CreateConnection())
             {
                 string sqlQuery = "INSERT INTO Planting (Description, PlantId, SeedPacketId, GardenBedId, StartDate, EndDate, CreationDate, YieldRating, AuthorId, PlantingStateId, Comment, IsStaged, IsPlanted) " +
                     "VALUES(@Description, @PlantId, @SeedPacketId, @BedId, @StartDate, @EndDate, CURRENT_DATE, @YieldRating, @AuthorId, @PlantingStateId, @Comment, @IsStaged, @IsPlanted);";
@@ -302,13 +279,13 @@ public static class PlantingsRepository
         }
     }
     
-    public static bool Update(Planting planting)
+    public bool Update(Planting planting)
     {
         try
         {
             if (planting != null)
             {
-                using (IDbConnection db = new SqliteConnection(DataConnection.GetLocalDataSource()))
+                using (IDbConnection db = _db.CreateConnection())
                 {
                     string sqlQuery =
                         "UPDATE Planting SET Description = @Description, StartDate = @StartDate, EndDate = @EndDate, PlantId = @PlantId, " +
@@ -330,13 +307,13 @@ public static class PlantingsRepository
         }
     }
     
-    public static bool Delete(Planting planting)
+    public bool Delete(Planting planting)
     {
         try
         {
             if (planting != null)
             {
-                using (IDbConnection db = new SqliteConnection(DataConnection.GetLocalDataSource()))
+                using (IDbConnection db = _db.CreateConnection())
                 {
                     string sqlQuery = "DELETE FROM Planting WHERE Id = @Id;";
                     return (db.Execute(sqlQuery, planting) == 1);
@@ -353,24 +330,24 @@ public static class PlantingsRepository
         }
     }
 
-    public static bool InsertPlantingObservation(string connectionString, PlantingObservation plantingObs)
+    public bool InsertPlantingObservation(PlantingObservation plantingObs)
     {
         var rtnValue = false;
 
         var sql = "INSERT INTO PlantingObservation (PlantingId, Comment, CreationDate, StartDate, EndDate, CommentTypeId, AuthorId) " +
-                  "VALUES($plantingId, $comment, CURRENT_DATE, CURRENT_DATE, '9999-12-31', $commentTypeId, $authorId) ";
+                  "VALUES(:plantingId, :comment, CURRENT_DATE, CURRENT_DATE, '9999-12-31', :commentTypeId, :authorId) ";
 
-        using (var connection = new SqliteConnection(connectionString))
+        using (var connection = _db.CreateConnection())
         {
             connection.Open();
 
-            using (var command = connection.CreateCommand())
+            using (IDbCommand command = connection.CreateCommand())
             {
                 command.CommandText = sql;
-                command.Parameters.AddWithValue("plantingId", plantingObs.PlantingId);
-                command.Parameters.AddWithValue("$comment", plantingObs.Comment);
-                command.Parameters.AddWithValue("$commentTypeId", plantingObs.CommentType!.Id);
-                command.Parameters.AddWithValue("$authorId", plantingObs.Author!.Id);
+                command.AddParameter(":plantingId", plantingObs.PlantingId);
+                command.AddParameter(":comment", plantingObs.Comment);
+                command.AddParameter(":commentTypeId", plantingObs.CommentType!.Id);
+                command.AddParameter(":authorId", plantingObs.Author!.Id);
 
                 rtnValue = (command.ExecuteNonQuery() == 1);
             }
@@ -379,27 +356,17 @@ public static class PlantingsRepository
         return rtnValue;
     }
     
-    public static bool UpdatePlantingObservation(string connectionString, Observation obs)
+    public bool UpdatePlantingObservation(Observation obs)
     {
-        var rtnValue = false;
+        var sql = "UPDATE PlantingObservation SET Comment = @Comment WHERE Id = @Id;";
 
-        var sqlQuery = "UPDATE PlantingObservation SET Comment = @Comment  " +
-                       "WHERE  id = @Id; ";
-
-        using (var connection = new SqliteConnection(connectionString))
+        using (IDbConnection db = _db.CreateConnection())
         {
-            connection.Open();
-
-            using (IDbConnection db = new SqliteConnection(DataConnection.GetLocalDataSource()))
-            {
-                return (db.Execute(sqlQuery, obs) == 1);
-            }
+            return db.Execute(sql, new { obs.Comment, obs.Id }) == 1;
         }
-
-        return rtnValue;
     }
 
-    public static List<PlantingObservation> GetAllPlantingObservations(string connectionString)
+    public List<PlantingObservation> GetAllPlantingObservations()
     {
         {
             var myObs = new List<PlantingObservation>();
@@ -412,11 +379,11 @@ public static class PlantingsRepository
                       "AND o.PlantingId = pg.Id " +
                       "AND p.Id = o.AuthorId ORDER BY o.Id DESC";
 
-            using (SqliteConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
-                using (SqliteCommand command = connection.CreateCommand())
+                using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
                     
@@ -455,7 +422,7 @@ public static class PlantingsRepository
         }
     }
       
-    public static List<PlantingObservation> GetAllObservationsForPlanting(string connectionString, long plantingId)
+    public List<PlantingObservation> GetAllObservationsForPlanting(long plantingId)
     {
         {
             var myObs = new List<PlantingObservation>();
@@ -470,14 +437,14 @@ public static class PlantingsRepository
                       "AND pg.GardenBedId = gb.Id " +
                       "AND p.Id = o.AuthorId ORDER BY o.Id DESC";
 
-            using (SqliteConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
-                using (SqliteCommand command = connection.CreateCommand())
+                using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
-                    command.Parameters.AddWithValue("@Id", plantingId);
+                    command.AddParameter("@Id", plantingId);
                     
                     var dr = command.ExecuteReader();
 
@@ -517,7 +484,7 @@ public static class PlantingsRepository
         }
     }
     
-    public static Observation GetObservationById(string connectionString, long id)
+    public Observation GetObservationById(long id)
     {
         Observation o = null;
 
@@ -528,14 +495,14 @@ public static class PlantingsRepository
                   "AND o.Id = @id " +
                   "AND p.Id = o.AuthorId ";
 
-        using (IDbConnection connection = new SqliteConnection(connectionString))
+        using (IDbConnection connection = _db.CreateConnection())
         {
             connection.Open();
 
             using (IDbCommand command = connection.CreateCommand())
             {
                 command.CommandText = sql;
-                command.Parameters.Add(new SqliteParameter("@id", id));
+                command.AddParameter("@id", id);
                 var dr = command.ExecuteReader();
 
                 while (dr.Read())
@@ -558,11 +525,11 @@ public static class PlantingsRepository
 
                     o.Id = Convert.ToInt64(dr[9].ToString());
                     o.AsOfDate = o.CreationDate;
-
+                    
                 }
             }
         }
-
+        
         return o;
     }
     

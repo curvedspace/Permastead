@@ -214,7 +214,7 @@ namespace Services
                             rtnValue = new DataAccess.Repositories.SeedPacketRepository(mode.Connections()).UpdateSeedPacketObservation(obs);
                             break;
                         case 7: //planting
-                            rtnValue = PlantingsRepository.UpdatePlantingObservation(DataConnection.GetLocalDataSource(), obs);
+                            rtnValue = new DataAccess.Repositories.PlantingsRepository(mode.Connections()).UpdatePlantingObservation(obs);
                             break;
                         case 8: //preservation
                             rtnValue = new DataAccess.Repositories.PreservationRepository(mode.Connections()).UpdatePreservationObservation(obs);
@@ -250,7 +250,7 @@ namespace Services
                                 rtnValue = new DataAccess.Repositories.SeedPacketRepository(mode.Connections()).UpdateSeedPacketObservation(obs);
                                 break;
                             case 7: //planting
-                                rtnValue = DataAccess.Server.PlantingsRepository.UpdatePlantingObservation(DataConnection.GetServerDataSource(), obs);
+                                rtnValue = new DataAccess.Repositories.PlantingsRepository(mode.Connections()).UpdatePlantingObservation(obs);
                                 break;
                             case 8: //preservation
                                 rtnValue = new DataAccess.Repositories.PreservationRepository(mode.Connections()).UpdatePreservationObservation(obs);
@@ -354,7 +354,7 @@ namespace Services
                         obs = PersonRepository.GetObservationById(DataConnection.GetLocalDataSource(), id);
                         break;
                     case "Planting":
-                        obs = PlantingsRepository.GetObservationById(DataConnection.GetLocalDataSource(), id);
+                        obs = new DataAccess.Repositories.PlantingsRepository(mode.Connections()).GetObservationById(id);
                         break;
                     case "Preservation":
                         obs = new DataAccess.Repositories.PreservationRepository(mode.Connections()).GetObservationById(id);
@@ -383,7 +383,7 @@ namespace Services
                         obs = DataAccess.Server.PersonRepository.GetObservationById(DataConnection.GetServerConnectionString(),id); 
                         break;
                     case "Planting":
-                        obs = DataAccess.Server.PlantingsRepository.GetObservationById(DataConnection.GetServerConnectionString(),id); 
+                        obs = new DataAccess.Repositories.PlantingsRepository(mode.Connections()).GetObservationById(id); 
                         break;
                     case "Preservation":
                         obs = new DataAccess.Repositories.PreservationRepository(mode.Connections()).GetObservationById(id); 
