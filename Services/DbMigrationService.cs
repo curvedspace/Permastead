@@ -113,8 +113,8 @@ public static class DbMigrationService
                     {
                         var pgSql = @"INSERT INTO EventType (description,creationdate,startdate,enddate) VALUES(" + 
                                     "'" + dr[1].ToString() + "'," +
-                                    ConvertToDateTime(dr,2) +
-                                    ConvertToDateTime(dr,3) +
+                                    ConvertToDateTime(dr,2) + "," +
+                                    ConvertToDateTime(dr,3) + "," +
                                     ConvertToDateTime(dr,4) +
                                     ")";
                         Console.WriteLine(pgSql);

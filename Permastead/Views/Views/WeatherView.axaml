@@ -8,10 +8,6 @@
              x:DataType="vm:WeatherViewModel" 
              x:Class="Permastead.Views.Views.WeatherView">
     
-    <UserControl.DataContext>
-        <vm:WeatherViewModel/>
-    </UserControl.DataContext>
-    
     <Grid RowDefinitions="Auto,Auto,Auto,*" ColumnDefinitions="*">
     <!-- <StackPanel Orientation="Vertical" HorizontalAlignment="Center"> -->
     <StackPanel>

@@ -106,7 +106,7 @@ public partial class PlantsViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async void DeletePlant()
+    private async Task DeletePlant()
     {
         bool rtnValue = false;
 
@@ -203,7 +203,7 @@ public partial class PlantsViewModel : ViewModelBase
         }
         catch (Exception e)
         {
-            Console.WriteLine(e);
+            Serilog.Log.Error(e, "Unexpected error");
         }
     }
 

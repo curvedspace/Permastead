@@ -176,7 +176,7 @@ public partial class AnimalsViewModel : ViewModelBase
         }
         catch (Exception e)
         {
-            Console.WriteLine(e);
+            Serilog.Log.Error(e, "Unexpected error");
         }
         
     }
@@ -298,7 +298,7 @@ public partial class AnimalsViewModel : ViewModelBase
         }
         catch (Exception e)
         {
-            Console.WriteLine(e);
+            Serilog.Log.Error(e, "Unexpected error");
         }
     }
     

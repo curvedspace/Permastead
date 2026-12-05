@@ -397,7 +397,7 @@ public partial class PlantingsViewModel : ViewModelBase
         }
         catch (Exception e)
         {
-            Console.WriteLine(e);
+            Serilog.Log.Error(e, "Unexpected error");
         }
         
     }
@@ -438,7 +438,7 @@ public partial class PlantingsViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async void RemovePlanting()
+    private async Task RemovePlanting()
     {
         try
         {
@@ -502,7 +502,7 @@ public partial class PlantingsViewModel : ViewModelBase
         }
         catch (Exception e)
         {
-            Console.WriteLine(e);
+            Serilog.Log.Error(e, "Unexpected error");
         }
     }
 

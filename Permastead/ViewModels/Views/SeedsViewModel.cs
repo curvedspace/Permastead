@@ -175,7 +175,7 @@ public partial class SeedsViewModel : ViewModelBase
         }
         catch (Exception e)
         {
-            Console.WriteLine(e);
+            Serilog.Log.Error(e, "Unexpected error");
         }
         
     }

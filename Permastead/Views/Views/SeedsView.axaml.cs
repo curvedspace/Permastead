@@ -16,7 +16,6 @@ public partial class SeedsView : UserControl
     public SeedsView()
     {
         InitializeComponent();
-        DataContext = new SeedsViewModel();
     }
 
     private void SeedsGrid_OnDoubleTapped(object? sender, TappedEventArgs e)
@@ -73,7 +72,7 @@ public partial class SeedsView : UserControl
         }
         catch (Exception exception)
         {
-            Console.WriteLine(exception);
+            Serilog.Log.Error(exception, "Unexpected error");
         }
     }
 

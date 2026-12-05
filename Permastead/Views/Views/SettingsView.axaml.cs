@@ -24,8 +24,6 @@ public partial class SettingsView : UserControl
     public SettingsView()
     {
         InitializeComponent();
-        DataContext = new SettingsViewModel();
-        
     }
 
     private void InitializeComponent()
@@ -172,7 +170,7 @@ public partial class SettingsView : UserControl
         }
         catch (Exception exception)
         {
-            Console.WriteLine(exception);
+            Serilog.Log.Error(exception, "Unexpected error");
         }
     }
 
@@ -206,7 +204,7 @@ public partial class SettingsView : UserControl
         }
         catch (Exception exception)
         {
-            Console.WriteLine(exception);
+            Serilog.Log.Error(exception, "Unexpected error");
         }
     }
 }

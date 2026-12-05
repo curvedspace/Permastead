@@ -168,7 +168,7 @@ public partial class  ProceduresViewModel : ViewModelBase
         }
         catch (Exception e)
         {
-            Console.WriteLine(e);
+            Serilog.Log.Error(e, "Unexpected error");
         }
     }
     

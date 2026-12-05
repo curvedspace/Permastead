@@ -42,10 +42,11 @@ namespace DataAccess.Local
                     
                 }
             }
-            catch (Exception)
+            catch (Exception e)
             {
-                rtnValue = true;
-            }         
+                Serilog.Log.Error(e, "Unable to find or create the local database at {Path}", expectedPath);
+                rtnValue = false;
+            }
 
             return rtnValue;
         }
@@ -53,15 +54,13 @@ namespace DataAccess.Local
         /// <summary>
         /// Creates the Sqlite database, or recreates it if it already exists.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>True once the schema (and optional default data) has been created.</returns>
         public static bool CreateDatabase(bool populateDefaultData)
         {
-            var rtnValue = false;
-
             CreateSchema();
             if (populateDefaultData) CreateData();
 
-            return rtnValue;
+            return true;
         }
 
         /// <summary>

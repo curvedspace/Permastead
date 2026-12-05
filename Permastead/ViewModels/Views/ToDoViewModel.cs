@@ -152,7 +152,7 @@ public partial class ToDoViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async void DeleteToDo()
+    private async Task DeleteToDo()
     {
         try
         {

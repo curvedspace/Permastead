@@ -60,19 +60,11 @@ public partial class WeatherViewModel : ViewModelBase
 
 
     [RelayCommand]
-    private void RefreshData()
+    private async Task RefreshData()
     {
-        try
-        {
-            var t = new Task(GetWeatherAsync);
-            t.Start();
-            t.Wait();
-
-        }
-        catch (Exception e)
-        {
-            Console.WriteLine(e);
-        }
+        // Awaiting keeps the UI responsive; continuations resume on the UI thread,
+        // so the observable properties below are updated safely.
+        await GetWeatherAsync();
     }
     
     public ObservableCollection<WeatherModel.Weather> WeatherForecastItems { get; set; } =
@@ -192,7 +184,7 @@ public partial class WeatherViewModel : ViewModelBase
 
     }
 
-    async void GetWeatherAsync()
+    private async Task GetWeatherAsync()
     {
         try
         {
@@ -306,7 +298,7 @@ public partial class WeatherViewModel : ViewModelBase
                 }
                 catch (Exception e)
                 {
-                    Console.WriteLine(e);
+                    Serilog.Log.Error(e, "Unexpected error");
                     WeatherForecast = "Unable to get weather data.";
                     WeatherLocation = "";
                 }
@@ -318,7 +310,7 @@ public partial class WeatherViewModel : ViewModelBase
         }
         catch (Exception e)
         {
-            Console.WriteLine(e);
+            Serilog.Log.Error(e, "Unexpected error");
         }
     }
 }

@@ -32,7 +32,7 @@ public partial class PreservationView : UserControl
         }
         catch (Exception exception)
         {
-            Console.WriteLine(exception);
+            Serilog.Log.Error(exception, "Unexpected error");
         }
     }
 

@@ -32,11 +32,11 @@ namespace Services
                 {
                     if (mode == ServiceMode.Local)
                     {
-                        VendorRepository.Update(vendor);
+                        rtnValue = VendorRepository.Update(vendor);
                     }
                     else
                     {
-                        DataAccess.Server.VendorRepository.Update(vendor);
+                        rtnValue = DataAccess.Server.VendorRepository.Update(vendor);
                     }
                 }
                 else
@@ -44,11 +44,11 @@ namespace Services
                     // insert new record
                     if (mode == ServiceMode.Local)
                     {
-                        VendorRepository.Insert(vendor);
+                        rtnValue = VendorRepository.Insert(vendor);
                     }
                     else
                     {
-                        DataAccess.Server.VendorRepository.Insert(vendor);
+                        rtnValue = DataAccess.Server.VendorRepository.Insert(vendor);
                     }
                 }
             }

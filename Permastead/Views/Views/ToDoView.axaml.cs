@@ -18,7 +18,6 @@ public partial class ToDoView : UserControl
     public ToDoView()
     {
         InitializeComponent();
-        DataContext = new ToDoViewModel();
     }
     
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)

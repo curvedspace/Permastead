@@ -28,17 +28,18 @@ public partial class App : Application
 
         if (AppSession.ServiceMode == ServiceMode.Local)
         {
+            // DatabaseExists returns true when the database exists or was just created.
             if (!DataAccess.Local.HomesteaderRepository.DatabaseExists())
             {
-                Log.Logger.Information("New SQLite database created.");
+                Log.Logger.Error("The local SQLite database could not be found or created.");
             }
         }
         else
         {
-            if (!DataAccess.Server.HomesteaderRepository.DatabaseExists())
-            {
-                Log.Logger.Information("New Postgresql database created.");
-            }
+            // if (!DataAccess.Server.HomesteaderRepository.DatabaseExists())
+            // {
+            //     Log.Logger.Information("New Postgresql database created.");
+            // }
         }
         
         

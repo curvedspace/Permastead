@@ -160,7 +160,7 @@ namespace Permastead.ViewModels.Views;
         }
         
         [RelayCommand]
-        private async void DeleteQuote()
+        private async Task DeleteQuote()
         {
             var q = this.QuoteViewModel.Quote;
 
@@ -391,17 +391,9 @@ namespace Permastead.ViewModels.Views;
             
             Needle.Value = Convert.ToDouble(ObservationsToActionRatio);
             
-            try
-            {
-                var t = new Task(GetWeatherAsync);
-                t.Start();
-                t.Wait();
-                
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e);
-            }
+            // Fire-and-forget: the weather loads in the background without blocking the UI.
+            // GetWeatherAsync handles and logs all of its own exceptions.
+            _ = GetWeatherAsync();
         }
         
         public void GetQuote()
@@ -409,7 +401,20 @@ namespace Permastead.ViewModels.Views;
             this.QuoteViewModel.Quote = Services.QuoteService.GetRandomQuote(AppSession.ServiceMode);
         }
 
-        async void GetWeatherAsync()
+        private async Task GetWeatherAsync()
+        {
+            try
+            {
+                await GetWeatherCoreAsync();
+            }
+            catch (Exception e)
+            {
+                Serilog.Log.Error(e, "Failed to load weather for the home view");
+                WeatherForecast = "Unable to get weather data.";
+            }
+        }
+
+        private async Task GetWeatherCoreAsync()
         {
             var ws = new Services.WeatherService();
             
@@ -441,7 +446,7 @@ namespace Permastead.ViewModels.Views;
                 }
                 catch (Exception e)
                 {
-                    Console.WriteLine(e);
+                    Serilog.Log.Error(e, "Unexpected error");
                     WeatherForecast = "Unable to get weather data.";
                 }
             }

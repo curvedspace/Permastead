@@ -15,7 +15,6 @@ public partial class EventsView : UserControl
     public EventsView()
     {
         InitializeComponent();
-        DataContext = new EventsViewModel();
     }
 
     private void InitializeComponent()

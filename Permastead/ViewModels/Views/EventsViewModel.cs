@@ -262,7 +262,7 @@ public partial class  EventsViewModel : ViewModelBase
     }
     
     [RelayCommand]
-    private async void RemoveEvent()
+    private async Task RemoveEvent()
     {
         if (CurrentItem != null)
         {

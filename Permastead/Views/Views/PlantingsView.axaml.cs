@@ -27,7 +27,6 @@ public partial class PlantingsView : UserControl
     public PlantingsView()
     {
         InitializeComponent();
-        DataContext = new PlantingsViewModel();
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -71,7 +70,7 @@ public partial class PlantingsView : UserControl
         }
         catch (Exception exception)
         {
-            Console.WriteLine(exception);
+            Serilog.Log.Error(exception, "Unexpected error");
         }
 
     }
@@ -98,7 +97,7 @@ public partial class PlantingsView : UserControl
         }
         catch (Exception exception)
         {
-            Console.WriteLine(exception);
+            Serilog.Log.Error(exception, "Unexpected error");
         }
     }
 

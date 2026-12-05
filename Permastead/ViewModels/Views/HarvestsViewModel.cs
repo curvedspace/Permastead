@@ -202,13 +202,13 @@ public partial class HarvestsViewModel : ViewModelBase
         }
         catch (Exception e)
         {
-            Console.WriteLine(e);
+            Serilog.Log.Error(e, "Unexpected error");
         }
         
     }
     
     [RelayCommand]
-    private async void DeleteHarvest()
+    private async Task DeleteHarvest()
     {
         try
         {

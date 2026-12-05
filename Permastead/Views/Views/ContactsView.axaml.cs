@@ -19,7 +19,6 @@ public partial class ContactsView : UserControl
     public ContactsView()
     {
         InitializeComponent();
-        DataContext = new ContactsViewModel();
     }
     
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -96,7 +95,7 @@ public partial class ContactsView : UserControl
         }
         catch (Exception exception)
         {
-            Console.WriteLine(exception);
+            Serilog.Log.Error(exception, "Unexpected error");
         }
     }
 
@@ -115,7 +114,7 @@ public partial class ContactsView : UserControl
         }
         catch (Exception exception)
         {
-            Console.WriteLine(exception);
+            Serilog.Log.Error(exception, "Unexpected error");
         }
     }
 

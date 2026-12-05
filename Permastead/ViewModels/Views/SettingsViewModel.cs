@@ -144,7 +144,7 @@ public partial class SettingsViewModel : ViewModelBase
         }
         catch (Exception e)
         {
-            Console.WriteLine(e);
+            Serilog.Log.Error(e, "Unexpected error");
         }
 
         var newLocation = "/Assets/permaculture_plan.jpg";
@@ -235,7 +235,7 @@ public partial class SettingsViewModel : ViewModelBase
         }
         catch (Exception e)
         {
-            Console.WriteLine(e);
+            Serilog.Log.Error(e, "Unexpected error");
         }
         
     }

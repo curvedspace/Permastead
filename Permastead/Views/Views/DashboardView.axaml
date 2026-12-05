@@ -9,10 +9,6 @@
              x:CompileBindings="False"
              x:Class="Permastead.Views.Views.DashboardView">
     
-    <UserControl.DataContext>
-        <vm:DashboardViewModel/>
-    </UserControl.DataContext>
-    
     <Grid RowDefinitions="Auto,*,*" ColumnDefinitions="*,*,*">
         <WrapPanel Grid.ColumnSpan="3">
             <Image Margin="20" Width="24" Height="24" Source="/Assets/statistics.png" />

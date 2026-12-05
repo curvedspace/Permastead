@@ -18,7 +18,6 @@ public partial class InventoryView : UserControl
     public InventoryView()
     {
         InitializeComponent();
-        DataContext = new InventoryViewModel();
     }
     
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)

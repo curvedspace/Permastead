@@ -11,12 +11,19 @@ public partial class DashboardView : UserControl
     public DashboardView()
     {
         InitializeComponent();
-        DataContext = new DashboardViewModel();
-        
+    }
+
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+
+        // DataContext is assigned by ViewLocator after construction. Guard against it
+        // arriving before the named controls exist (e.g. if set from XAML during load).
+        if (DataContext is not DashboardViewModel vm || MyChart is null || SuccessRate is null) return;
+
         // set the xaxis here, it does not work from XAML for some reason
-        var vm = (DashboardViewModel)DataContext;
         MyChart.XAxes = vm.XAxes;
-        
+
         SuccessRate.Content = "Planting Success Rate: " +  vm.PlantingSuccessPercentage.ToString("N2") + "%";
     }
 
@@ -42,7 +49,7 @@ public partial class DashboardView : UserControl
         }
         catch (Exception exception)
         {
-            Console.WriteLine(exception);
+            Serilog.Log.Error(exception, "Unexpected error");
         }
     }
 }

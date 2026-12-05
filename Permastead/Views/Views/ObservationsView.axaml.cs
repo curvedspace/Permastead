@@ -19,7 +19,6 @@ public partial class ObservationsView : UserControl
     public ObservationsView()
     {
         InitializeComponent();
-        DataContext = new ObservationsViewModel();
     }
     private void InitializeComponent()
     {
@@ -58,7 +57,7 @@ public partial class ObservationsView : UserControl
         }
         catch (Exception exception)
         {
-            Console.WriteLine(exception);
+            Serilog.Log.Error(exception, "Unexpected error");
         }
         
     }

@@ -9,10 +9,6 @@
              x:DataType="vm:CyclesViewModel"
              x:Class="Permastead.Views.Views.CyclesView">
     
-    <UserControl.DataContext>
-        <vm:CyclesViewModel/>
-    </UserControl.DataContext>
-    
     <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,*">
         <StackPanel>
             <WrapPanel>

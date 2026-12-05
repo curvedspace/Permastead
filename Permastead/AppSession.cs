@@ -39,7 +39,7 @@ namespace Permastead
             }
             catch (Exception e)
             {
-                Console.WriteLine(e);
+                Serilog.Log.Error(e, "Unexpected error");
                 ServiceMode = ServiceMode.Local;
             }
 
@@ -49,7 +49,7 @@ namespace Permastead
             }
             catch (Exception e)
             {
-                Console.WriteLine(e);
+                Serilog.Log.Error(e, "Unexpected error");
             }
             
         }

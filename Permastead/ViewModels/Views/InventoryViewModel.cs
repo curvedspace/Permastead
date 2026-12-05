@@ -203,7 +203,7 @@ public partial class InventoryViewModel: ViewModelBase
         }
         catch (Exception e)
         {
-            Console.WriteLine(e);
+            Serilog.Log.Error(e, "Unexpected error");
         }
         
     }
@@ -235,7 +235,7 @@ public partial class InventoryViewModel: ViewModelBase
     }
     
     [RelayCommand]
-    private async void DeleteInventory()
+    private async Task DeleteInventory()
     {
         try
         {

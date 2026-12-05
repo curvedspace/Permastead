@@ -210,7 +210,7 @@ public partial class ContactsViewModel : ViewModelBase
         }
         catch (Exception e)
         {
-            Console.WriteLine(e);
+            Serilog.Log.Error(e, "Unexpected error");
         }
         
     }
@@ -249,7 +249,7 @@ public partial class ContactsViewModel : ViewModelBase
     }
     
     [RelayCommand]
-    private async void DeleteContact()
+    private async Task DeleteContact()
     {
         try
         {
