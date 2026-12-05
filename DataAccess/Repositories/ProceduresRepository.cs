@@ -1,14 +1,18 @@
+using DataAccess.Infrastructure;
 using System.Data;
 using Common;
 using Dapper;
-using Microsoft.Data.Sqlite;
 using Models;
 
-namespace DataAccess.Local;
+namespace DataAccess.Repositories;
 
 public class ProceduresRepository
 {
-    public static List<StandardOperatingProcedure> GetAll(string connectionString)
+    private readonly IDbConnectionFactory _db;
+
+    public ProceduresRepository(IDbConnectionFactory db) => _db = db;
+
+    public List<StandardOperatingProcedure> GetAll()
     {
         var myProcedures = new List<StandardOperatingProcedure>();
         StandardOperatingProcedure sop;
@@ -21,7 +25,7 @@ public class ProceduresRepository
                       "WHERE p.AuthorId = p1.Id " +
                       "ORDER BY p.Category, p.Name ASC";
 
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -64,7 +68,7 @@ public class ProceduresRepository
         }
     }
     
-    public static StandardOperatingProcedure GetFromId(string connectionString, long id)
+    public StandardOperatingProcedure GetFromId(long id)
     {
         StandardOperatingProcedure sop = null;
 
@@ -73,17 +77,17 @@ public class ProceduresRepository
 
             var sql = "SELECT p.Id, p.Category, p.Name, p.Content, p.AuthorId, p1.FirstName, p1.LastName, p.LastUpdated, p.CreationDate, p.EndDate " +
                       "FROM Procedure p, Person p1 " +
-                      "WHERE p.AuthorId = p1.Id AND p.Id = @Id " +
+                      "WHERE p.AuthorId = p1.Id AND p.Id = @id " +
                       "ORDER BY p.Category, p.Name ASC";
 
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
-                    command.Parameters.Add(new SqliteParameter("@id", id));
+                    command.AddParameter("@id", id);
                     
                     var dr = command.ExecuteReader();
 
@@ -120,7 +124,7 @@ public class ProceduresRepository
         }
     }
     
-    public static List<SearchResult> GetSearchResults(string connectionString, string searchText)
+    public List<SearchResult> GetSearchResults(string searchText)
     {
         var results = new List<SearchResult>();
         
@@ -132,7 +136,7 @@ public class ProceduresRepository
             "ORDER BY i.CreationDate DESC";
         var pattern = DbCommandExtensions.ContainsPattern(searchText);
 
-        using (IDbConnection connection = new SqliteConnection(connectionString))
+        using (IDbConnection connection = _db.CreateConnection())
         {
             connection.Open();
 
@@ -166,7 +170,7 @@ public class ProceduresRepository
                   "AND lower(i.Name) LIKE @pattern " +
                   "ORDER BY i.CreationDate DESC";
 
-        using (IDbConnection connection = new SqliteConnection(connectionString))
+        using (IDbConnection connection = _db.CreateConnection())
         {
             connection.Open();
 
@@ -199,7 +203,7 @@ public class ProceduresRepository
               "AND lower(i.Content) LIKE @pattern " +
               "ORDER BY i.CreationDate DESC";
 
-        using (IDbConnection connection = new SqliteConnection(connectionString))
+        using (IDbConnection connection = _db.CreateConnection())
         {
             connection.Open();
 
@@ -230,13 +234,13 @@ public class ProceduresRepository
         
     }
     
-    public static bool Insert(StandardOperatingProcedure sop)
+    public bool Insert(StandardOperatingProcedure sop)
     {
         try
         {
             if (sop != null)
             {
-                using (IDbConnection db = new SqliteConnection(DataConnection.GetLocalDataSource()))
+                using (IDbConnection db = _db.CreateConnection())
                 {
                     string sqlQuery =
                         "INSERT INTO Procedure (Category, Name, Content, EndDate, AuthorId, " + 
@@ -258,13 +262,13 @@ public class ProceduresRepository
         }
     }
     
-    public static bool Update(StandardOperatingProcedure sop)
+    public bool Update(StandardOperatingProcedure sop)
     {
         try
         {
             if (sop != null)
             {
-                using (IDbConnection db = new SqliteConnection(DataConnection.GetLocalDataSource()))
+                using (IDbConnection db = _db.CreateConnection())
                 {
                     string sqlQuery =
                         "UPDATE Procedure SET Category = @Category, Name = @Name, Content = @Content, EndDate = @EndDate, " +
@@ -286,11 +290,11 @@ public class ProceduresRepository
         }
     }
     
-    public static bool Delete(StandardOperatingProcedure sop)
+    public bool Delete(StandardOperatingProcedure sop)
     {
         try
         {
-            using (IDbConnection db = new SqliteConnection(DataConnection.GetServerConnectionString()))
+            using (IDbConnection db = _db.CreateConnection())
             {
                 string sqlQuery = "UPDATE Procedure SET EndDate = @EndDate WHERE Id = @Id;";
 

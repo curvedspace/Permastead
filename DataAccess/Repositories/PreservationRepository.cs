@@ -1,13 +1,16 @@
 using System.Data;
-using Microsoft.Data.Sqlite;
+using DataAccess.Infrastructure;
 using Models;
-using Npgsql;
 
-namespace DataAccess.Local;
+namespace DataAccess.Repositories;
 
 public class PreservationRepository
 {
-    public static List<FoodPreservation> GetAll(string conn)
+    private readonly IDbConnectionFactory _db;
+
+    public PreservationRepository(IDbConnectionFactory db) => _db = db;
+
+    public List<FoodPreservation> GetAll()
     {
         try
         {
@@ -34,7 +37,7 @@ public class PreservationRepository
             "and p.authorid = p2.id  " +
             "and (p.harvestid is null or p.harvestid = 0)";
 
-            using (IDbConnection connection = new SqliteConnection(conn))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -85,11 +88,9 @@ public class PreservationRepository
                         
                         item.Harvest.Description = dr[17].ToString();
                         
-                        if (item.PreservationStatus != null)
-                        {
-                            item.PreservationStatus.Id = Convert.ToInt64(dr[18].ToString());
-                            item.PreservationStatus.Description = dr[19].ToString()!;
-                        }
+                        // a preservation may not have a status yet
+                        item.PreservationStatus.Id = dr[18] != DBNull.Value ? Convert.ToInt64(dr[18]) : 0;
+                        item.PreservationStatus.Description = dr[19].ToString() ?? "";
                         
                         foodPreservations.Add(item);
                     }
@@ -105,34 +106,34 @@ public class PreservationRepository
         }
     }
     
-    public static bool Insert(string connectionString, FoodPreservation item)
+    public bool Insert(FoodPreservation item)
     {
         try
         {
             bool rtnValue = false;
             
-            using (var connection = new SqliteConnection(connectionString))
+            using (var connection = _db.CreateConnection())
             {
                 string sqlQuery = "INSERT INTO Preservation (PreservationTypeId, PreservationStatusId, HarvestId, Description, Measurement, Rating, MeasurementTypeId, Comment, AuthorId, CreationDate, StartDate, EndDate) " +
                                   "VALUES(:preservationTypeId, :preservationStatusId, :harvestId, :description, :measurement, :rating, :measurementTypeId, :comment, :authorId, CURRENT_DATE, :startDate, :endDate);";
         
                 connection.Open();
 
-                using (var command = connection.CreateCommand())
+                using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sqlQuery;
                     
-                    command.Parameters.AddWithValue(":description", item.Name);
-                    command.Parameters.AddWithValue(":startDate", item.StartDate);
-                    command.Parameters.AddWithValue(":endDate", item.EndDate);
-                    command.Parameters.AddWithValue(":measurement", item.Measurement);
-                    command.Parameters.AddWithValue(":rating", item.Rating);
-                    command.Parameters.AddWithValue(":measurementTypeId", item.MeasurementTypeId);
-                    command.Parameters.AddWithValue(":comment", item.Comment);
-                    command.Parameters.AddWithValue(":authorId", item.Author!.Id);
-                    command.Parameters.AddWithValue(":harvestId", item.HarvestId);
-                    command.Parameters.AddWithValue(":preservationStatusId", item.PreservationStatusId);
-                    command.Parameters.AddWithValue(":preservationTypeId", item.PreservationTypeId);
+                    command.AddParameter(":description", item.Name);
+                    command.AddParameter(":startDate", item.StartDate);
+                    command.AddParameter(":endDate", item.EndDate);
+                    command.AddParameter(":measurement", item.Measurement);
+                    command.AddParameter(":rating", item.Rating);
+                    command.AddParameter(":measurementTypeId", item.MeasurementTypeId);
+                    command.AddParameter(":comment", item.Comment);
+                    command.AddParameter(":authorId", item.Author!.Id);
+                    command.AddParameter(":harvestId", item.HarvestId);
+                    command.AddParameter(":preservationStatusId", item.PreservationStatusId);
+                    command.AddParameter(":preservationTypeId", item.PreservationTypeId);
                     
                     rtnValue = (command.ExecuteNonQuery() == 1);
                 }
@@ -147,13 +148,13 @@ public class PreservationRepository
         }
     }
     
-    public static bool Update(string connectionString, FoodPreservation item)
+    public bool Update(FoodPreservation item)
     {
         try
         {
             bool rtnValue = false;
             
-            using (var connection = new SqliteConnection(connectionString))
+            using (var connection = _db.CreateConnection())
             {
                 string sqlQuery = "UPDATE Preservation SET Description = :description, StartDate = :startDate, EndDate = :endDate, Measurement = :measurement, Rating = :rating, " +
                                   "MeasurementTypeId = :measurementTypeId, Comment = :comment, AuthorId = :authorId, HarvestId = :harvestId, PreservationTypeId = :preservationTypeId, " + 
@@ -162,22 +163,22 @@ public class PreservationRepository
 
                 connection.Open();
 
-                using (var command = connection.CreateCommand())
+                using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sqlQuery;
                     
-                    command.Parameters.AddWithValue(":description", item.Name);
-                    command.Parameters.AddWithValue(":startDate", item.StartDate);
-                    command.Parameters.AddWithValue(":endDate", item.EndDate);
-                    command.Parameters.AddWithValue(":measurement", item.Measurement);
-                    command.Parameters.AddWithValue(":rating", item.Rating);
-                    command.Parameters.AddWithValue(":measurementTypeId", item.MeasurementTypeId);
-                    command.Parameters.AddWithValue(":comment", item.Comment);
-                    command.Parameters.AddWithValue(":authorId", item.Author!.Id);
-                    command.Parameters.AddWithValue(":harvestId", item.HarvestId);
-                    command.Parameters.AddWithValue(":preservationTypeId", item.PreservationTypeId);
-                    command.Parameters.AddWithValue(":preservationStatusId", item.PreservationStatusId);
-                    command.Parameters.AddWithValue(":id", item.Id);
+                    command.AddParameter(":description", item.Name);
+                    command.AddParameter(":startDate", item.StartDate);
+                    command.AddParameter(":endDate", item.EndDate);
+                    command.AddParameter(":measurement", item.Measurement);
+                    command.AddParameter(":rating", item.Rating);
+                    command.AddParameter(":measurementTypeId", item.MeasurementTypeId);
+                    command.AddParameter(":comment", item.Comment);
+                    command.AddParameter(":authorId", item.Author!.Id);
+                    command.AddParameter(":harvestId", item.HarvestId);
+                    command.AddParameter(":preservationTypeId", item.PreservationTypeId);
+                    command.AddParameter(":preservationStatusId", item.PreservationStatusId);
+                    command.AddParameter(":id", item.Id);
                     
                     rtnValue = (command.ExecuteNonQuery() == 1);
                 }
@@ -192,24 +193,24 @@ public class PreservationRepository
         }
     }
     
-    public static bool InsertPreservationObservation(string connectionString, FoodPreservationObservation obs)
+    public bool InsertPreservationObservation(FoodPreservationObservation obs)
     {
         var rtnValue = false;
 
         var sql = "INSERT INTO PreservationObservation (PreservationId, Comment, CreationDate, StartDate, EndDate, CommentTypeId, AuthorId) " +
                   "VALUES(:preservationId, :comment, CURRENT_DATE, CURRENT_DATE, '9999-12-31', :commentTypeId, :authorId) ";
 
-        using (var connection = new SqliteConnection(connectionString))
+        using (var connection = _db.CreateConnection())
         {
             connection.Open();
 
-            using (var command = connection.CreateCommand())
+            using (IDbCommand command = connection.CreateCommand())
             {
                 command.CommandText = sql;
-                command.Parameters.AddWithValue(":preservationId", obs.FoodPreservationId);
-                command.Parameters.AddWithValue(":comment", obs.Comment);
-                command.Parameters.AddWithValue(":commentTypeId", obs.CommentType!.Id);
-                command.Parameters.AddWithValue(":authorId", obs.Author!.Id);
+                command.AddParameter(":preservationId", obs.FoodPreservationId);
+                command.AddParameter(":comment", obs.Comment);
+                command.AddParameter(":commentTypeId", obs.CommentType!.Id);
+                command.AddParameter(":authorId", obs.Author!.Id);
 
                 rtnValue = (command.ExecuteNonQuery() == 1);
             }
@@ -218,22 +219,22 @@ public class PreservationRepository
         return rtnValue;
     }
     
-    public static bool UpdatePreservationObservation(string connectionString, Observation obs)
+    public bool UpdatePreservationObservation(Observation obs)
     {
         var rtnValue = false;
 
         var sql = "UPDATE PreservationObservation SET Comment = @Comment  " +
                   "WHERE  id = @Id; ";
 
-        using (var connection = new SqliteConnection(connectionString))
+        using (var connection = _db.CreateConnection())
         {
             connection.Open();
 
-            using (var command = connection.CreateCommand())
+            using (IDbCommand command = connection.CreateCommand())
             {
                 command.CommandText = sql;
-                command.Parameters.AddWithValue(":id", obs.Id);
-                command.Parameters.AddWithValue(":comment", obs.Comment);
+                command.AddParameter(":id", obs.Id);
+                command.AddParameter(":comment", obs.Comment);
 
                 rtnValue = (command.ExecuteNonQuery() == 1);
             }
@@ -242,7 +243,7 @@ public class PreservationRepository
         return rtnValue;
     }
 
-    public static List<FoodPreservationObservation> GetAllPreservationObservations(string connectionString)
+    public List<FoodPreservationObservation> GetAllPreservationObservations()
     {
         {
             var myObs = new List<FoodPreservationObservation>();
@@ -255,7 +256,7 @@ public class PreservationRepository
                       "AND o.PreservationId = a.Id " +
                       "AND p.Id = o.AuthorId ORDER BY o.Id DESC";
 
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -298,7 +299,7 @@ public class PreservationRepository
         }
     }
       
-    public static List<FoodPreservationObservation> GetAllObservationsForPreservation(string connectionString, long preservationId)
+    public List<FoodPreservationObservation> GetAllObservationsForPreservation(long preservationId)
     {
         {
             var myObs = new List<FoodPreservationObservation>();
@@ -312,14 +313,14 @@ public class PreservationRepository
                       "AND o.PreservationId = @Id " +
                       "AND p.Id = o.AuthorId ORDER BY o.Id DESC";
 
-            using (SqliteConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
-                using (SqliteCommand command = connection.CreateCommand())
+                using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
-                    command.Parameters.AddWithValue("@Id", preservationId);
+                    command.AddParameter("@Id", preservationId);
                     
                     var dr = command.ExecuteReader();
 
@@ -356,7 +357,7 @@ public class PreservationRepository
         }
     }
     
-    public static Observation GetObservationById(string connectionString, long id)
+    public Observation GetObservationById(long id)
     {
         Observation o = null;
 
@@ -367,14 +368,14 @@ public class PreservationRepository
                   "AND o.Id = @id " +
                   "AND p.Id = o.AuthorId ";
 
-        using (IDbConnection connection = new SqliteConnection(connectionString))
+        using (IDbConnection connection = _db.CreateConnection())
         {
             connection.Open();
 
             using (IDbCommand command = connection.CreateCommand())
             {
                 command.CommandText = sql;
-                command.Parameters.Add(new SqliteParameter("@id", id));
+                command.AddParameter("@id", id);
                 var dr = command.ExecuteReader();
 
                 while (dr.Read())

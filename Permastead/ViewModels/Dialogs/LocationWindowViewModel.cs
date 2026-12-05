@@ -46,28 +46,16 @@ public partial class LocationWindowViewModel : ViewModelBase
         
             _bed.CreationDate = DateTime.Now;
 
-            if (AppSession.ServiceMode == ServiceMode.Local)
-            {
-                rtnValue = DataAccess.Local.GardenBedRepository.Insert(_bed);
-            }
-            else
-            {
-                rtnValue = DataAccess.Server.GardenBedRepository.Insert(_bed);
-            }
+            rtnValue = Services.PlantingsService.CommitGardenBed(AppSession.ServiceMode, _bed);
             
             Log.Logger.Information("Planting Location: " + _bed.Description + " saved: " + rtnValue);
         
         }
         else
         {
-            if (AppSession.ServiceMode == ServiceMode.Local)
-            {
-                rtnValue = DataAccess.Local.GardenBedRepository.Update(_bed);
-            }
-            else
-            {
-                rtnValue = DataAccess.Server.GardenBedRepository.Update(_bed);
-            }
+            // only existing locations are updated; a new location without a description is not saved
+            rtnValue = _bed != null && _bed.Id > 0 &&
+                       Services.PlantingsService.CommitGardenBed(AppSession.ServiceMode, _bed);
         }
     }
 }

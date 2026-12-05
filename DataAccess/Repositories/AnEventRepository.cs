@@ -1,15 +1,18 @@
+using DataAccess.Infrastructure;
 using System.Data;
 using Common;
 using Dapper;
-using Microsoft.Data.Sqlite;
 using Models;
-using Npgsql;
 
-namespace DataAccess.Server;
+namespace DataAccess.Repositories;
 
 public class AnEventRepository
 {
-    public static List<AnEvent> GetAll(string connectionString)
+    private readonly IDbConnectionFactory _db;
+
+    public AnEventRepository(IDbConnectionFactory db) => _db = db;
+
+    public List<AnEvent> GetAll()
     {
         var myEvents = new List<AnEvent>();
         AnEvent anEvent;
@@ -29,7 +32,7 @@ public class AnEventRepository
                       "AND e.FrequencyId = f.Id " + 
                       "ORDER BY e.LastUpdatedDate DESC";
 
-            using (IDbConnection connection = new NpgsqlConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -66,14 +69,14 @@ public class AnEventRepository
                         anEvent.Frequency.Code = dr[14].ToString()!;
                         anEvent.Frequency.Description = dr[15].ToString()!;
 
-                        anEvent.ToDoTrigger = Convert.ToBoolean(dr[16].ToString());
-                        
+                        // SQLite stores this as an integer (0/1), PostgreSQL as a boolean.
+                        anEvent.ToDoTrigger = dr[16] != DBNull.Value && Convert.ToBoolean(dr[16]);
                         anEvent.WarningDays = Convert.ToInt64(dr[17].ToString());
                         anEvent.LastTriggerDate = Convert.ToDateTime(dr[18].ToString());
                         anEvent.LastUpdatedDate = Convert.ToDateTime(dr[19].ToString());
                         anEvent.EventStartDate = Convert.ToDateTime(dr[20].ToString());
                         anEvent.EventEndDate = Convert.ToDateTime(dr[21].ToString());
-                        
+
                         myEvents.Add(anEvent);
                     }
                 }
@@ -88,7 +91,7 @@ public class AnEventRepository
         }
     }
     
-    public static List<SearchResult> GetSearchResults(string connectionString, string searchText)
+    public List<SearchResult> GetSearchResults(string searchText)
     {
         var results = new List<SearchResult>();
 
@@ -98,7 +101,7 @@ public class AnEventRepository
                   "WHERE lower(i.Description) LIKE @pattern " +
                   "ORDER BY i.CreationDate DESC";
 
-        using (IDbConnection connection = new NpgsqlConnection(connectionString))
+        using (IDbConnection connection = _db.CreateConnection())
         {
             connection.Open();
 
@@ -128,22 +131,22 @@ public class AnEventRepository
 
     }
     
-    public static bool Insert(AnEvent myEvent)
+    public bool Insert(AnEvent myEvent)
     {
         try
         {
             if (myEvent != null)
             {
-                using (IDbConnection db = new NpgsqlConnection(DataConnection.GetServerConnectionString()))
+                using (IDbConnection db = _db.CreateConnection())
                 {
                     string sqlQuery =
                         "INSERT INTO Event (Description, StartDate, EndDate, EventTypeId, AssignerId, AssigneeId, " + 
-                        "FrequencyId, ToDoTrigger, WarningDays, LastTriggerDate, LastUpdatedDate, CreationDate, " +
+                        "FrequencyId, ToDoTrigger, WarningDays, LastTriggerDate, LastUpdatedDate, CreationDate, " + 
                         "EventStartDate, EventEndDate) " +
                         "VALUES (@Description, @StartDate, @EndDate, @AnEventTypeId, @AssignerId, @AssigneeId, " +
                         "@FrequencyId, @ToDoTrigger, @WarningDays, @LastTriggerDate, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP," +
                         "@EventStartDate, @EventEndDate)";
-                    
+
                     return (db.Execute(sqlQuery, myEvent) == 1);
                 }
             }
@@ -158,13 +161,13 @@ public class AnEventRepository
         }
     }
     
-    public static bool Update(AnEvent myEvent)
+    public bool Update(AnEvent myEvent)
     {
         try
         {
             if (myEvent != null)
             {
-                using (IDbConnection db = new NpgsqlConnection(DataConnection.GetServerConnectionString()))
+                using (IDbConnection db = _db.CreateConnection())
                 {
                     string sqlQuery =
                         "UPDATE Event SET Description = @Description, StartDate = @StartDate, EndDate = @EndDate, EventTypeId = @AnEventTypeId, " +
@@ -187,13 +190,13 @@ public class AnEventRepository
         }
     }
     
-    public static bool Delete(AnEvent myEvent)
+    public bool Delete(AnEvent myEvent)
     {
         try
         {
             if (myEvent != null)
             {
-                using (IDbConnection db = new NpgsqlConnection(DataConnection.GetServerConnectionString()))
+                using (IDbConnection db = _db.CreateConnection())
                 {
                     string sqlQuery = "DELETE FROM Event WHERE Id = @Id;";
                     return (db.Execute(sqlQuery, myEvent) == 1);

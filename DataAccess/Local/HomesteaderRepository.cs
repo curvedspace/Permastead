@@ -864,187 +864,187 @@ namespace DataAccess.Local
             #region Quotes
 
             var q = new Quote { Description = "Tend to your garden.", AuthorName = "Voltaire" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
 
             q = new Quote { Description = "They that dance must pay the piper.", AuthorName = "Scottish Proverb" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
 
             q = new Quote { Description = "You can solve all the world's problems in a garden.", AuthorName = "Geoff Lawton" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
 
             q = new Quote { Description = "Permaculture gives us a toolkit for moving from a culture of fear and scarcity to one of love and abundance.", AuthorName = "Toby Hemenway" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
 
             q = new Quote { Description = "Despite all of our accomplishments we owe our existence to a six-inch layer of topsoil and the fact that it rains.", AuthorName = "Felipe Nalpak" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
 
             q = new Quote { Description = "Permaculture is revolution disguised as gardening.", AuthorName = "Mike Feingold" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
 
             q = new Quote { Description = "Let your food be your medicine and your medicine be your food.", AuthorName = "Hippocrates" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "Information is the critical potential resource. It becomes a resource only when obtained and acted upon.", AuthorName = "Bill Mollison" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "Gardening adds years to your life and life to your years.", AuthorName = "Anonymous" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "Life begins the day you start a garden.", AuthorName = "Chinese Proverb" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
 
             q = new Quote { Description = "Garden as though you will live forever.", AuthorName = "William Kent" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "There are no gardening mistakes, only experiments.", AuthorName = "Janet Kilburn Phillips" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "A society grows great when old men plant trees whose shade they know they shall never sit in.", AuthorName = "Greek Proverb" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "The garden suggests there might be a place where we can meet nature halfway.", AuthorName = "Michael Pollan" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "Plant and your spouse plants with you; weed and you weed alone.", AuthorName = "Jean Jacques Rousseau" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "When the world wearies and society fails to satisfy, there is always the garden.", AuthorName = "Minnie Aumonier" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "A garden is always a series of losses set against a few triumphs, like life itself.", AuthorName = "May Sarton" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "Gardeners, I think, dream bigger dreams than emperors.", AuthorName = "Mary Cantwell" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "In the spring, at the end of the day, you should smell like dirt.", AuthorName = "Margaret Atwood" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "What is a weed? A plant whose virtues have never been discovered.", AuthorName = "Ralph Waldo Emerson" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "To dwell is to garden.", AuthorName = "Martin Heidegger" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "Use plants to bring life.", AuthorName = "Douglas Wilson" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "A lawn is nature under totalitarian rule.", AuthorName = "Michael Pollan" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "Use plants to bring life.", AuthorName = "Douglas Wilson" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "I need my friends, I need my house, I need my garden.", AuthorName = "Miranda Richardson" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "Debt is a form of slavery.", AuthorName = "Jack Spirko" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "We come from the earth, we return to the earth, and in between, we garden.", AuthorName = "Anonymous" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "When you are standing on the ground, you are really standing on the rooftop of another world.", AuthorName = "Dr. M. Jill Clapperton" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "To forget how to dig the earth and to tend the soil is to forget ourselves.", AuthorName = "Mohandas K. Gandhi" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
            
             q = new Quote { Description = "Buy land, they’re not making it anymore.", AuthorName = "Mark Twain" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "Short-term results come from intensity. Long-term results come from consistency.", AuthorName = "Shane Parrish" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "The patience you need for big things, is developed by your patience with the little things.", AuthorName = "Kevin Kelly" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "We’ve lost too much of the beauty of life. I believe that we’re being asked to realign ourselves with the earth.", AuthorName = "Janisse Ray" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "Education is the kindling of a flame, not the filling of a vessel.", AuthorName = "Socrates" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "Prefer knowledge to wealth, for the one is transitory, the other perpetual.", AuthorName = "Socrates" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "If I had my life to live over, I would start barefoot earlier in the spring and stay that way later in the fall.", AuthorName = "Nadine Stair" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "A lack of patience changes the outcome.", AuthorName = "Shane Parrish" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
 
             q = new Quote { Description = "Permaculture is an integrated, evolving system of perennial and self-perpetuating plants and animal species useful to man.", AuthorName = "Bill Mollison" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "You don’t have a snail problem, you have a duck deficiency.", AuthorName = "Bill Mollison" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "Permaculture challenges what we're doing and thinking - and to that extent it's sedition.", AuthorName = "Bill Mollison" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "I'm certain I don't know what permaculture is. That's what I like about it - it's not dogmatic. But you've got to say it's about the only organized system of design that ever was. And that makes it extremely eerie.", AuthorName = "Bill Mollison" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "When the idea of permaculture came to me, it was like a shift in the brain, and suddenly I couldn't write it down fast enough.", AuthorName = "Bill Mollison" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "If you only do one thing, collect rainwater.", AuthorName = "Bill Mollison" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "Nature's book always contains the truth; we must only learn to read it.", AuthorName = "Sepp Holzer" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "None of the greatest assets of a farm is the sheer ecstasy of life.", AuthorName = "Joel Salatin" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "Know you food, know your farmers, and know your kitchen.", AuthorName = "Joel Salatin" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "We ask for too much salvation by legislation. All we need to do is empower individuals with the right philosophy and the right information to opt out en masse.", AuthorName = "Joel Salatin" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "While we wait for life, life passes.", AuthorName = "Seneca" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "It's not that we have little time, but more that we waste a good deal of it.", AuthorName = "Seneca" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "Time discovers truth.", AuthorName = "Seneca" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "I came to agriculture through architecture. Designing with plants, there’s a certain artistry to it.", AuthorName = "Andrew Millison" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "If you take one step towards nature, nature will take ten steps toward you.", AuthorName = "Stephan Sobkowiak" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "The best fighter is never angry.", AuthorName = "Lao Tzu" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "Nature does not hurry, yet everything is accomplished.", AuthorName = "Lao Tzu" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "Act without expectation.", AuthorName = "Lao Tzu" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "Knowledge is a treasure, but practice is the key to it.", AuthorName = "Lao Tzu" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             q = new Quote { Description = "I have just three things to teach: simplicity, patience, compassion. These three are your greatest treasures.", AuthorName = "Lao Tzu" };
-            QuoteRepository.Insert(DataConnection.GetLocalDataSource(), q);
+            new Repositories.QuoteRepository(LocalDb).Insert(q);
             
             #endregion
             
             #region Settings
             
-            SettingsRepository.Insert("FNAME","Homesteadr");
-            SettingsRepository.Insert("LNAME","Person");
-            SettingsRepository.Insert("HNAME","My Homestead");
-            SettingsRepository.Insert("LOC","");
-            SettingsRepository.Insert("CTRY","");
-            SettingsRepository.Insert("NOSTRPUB","");
-            SettingsRepository.Insert("NOSTRPRIV","");
+            new Repositories.SettingsRepository(LocalDb).Insert("FNAME","Homesteadr");
+            new Repositories.SettingsRepository(LocalDb).Insert("LNAME","Person");
+            new Repositories.SettingsRepository(LocalDb).Insert("HNAME","My Homestead");
+            new Repositories.SettingsRepository(LocalDb).Insert("LOC","");
+            new Repositories.SettingsRepository(LocalDb).Insert("CTRY","");
+            new Repositories.SettingsRepository(LocalDb).Insert("NOSTRPUB","");
+            new Repositories.SettingsRepository(LocalDb).Insert("NOSTRPRIV","");
             
             #endregion
 
@@ -1093,31 +1093,31 @@ namespace DataAccess.Local
             #region CommentType
 
             var ct = new CommentType { Code = "JOURNAL", Description = "Journal", Author = new Person(1) };
-            CommentTypeRepository.Insert(ct);
+            new Repositories.CommentTypeRepository(LocalDb).Insert(ct);
 
             ct = new CommentType { Code = "NEWS", Description = "News", Author = new Person(1) };
-            CommentTypeRepository.Insert(ct);
+            new Repositories.CommentTypeRepository(LocalDb).Insert(ct);
             
             ct = new CommentType { Code = "YIR", Description = "Year In Review", Author = new Person(1) };
-            CommentTypeRepository.Insert(ct);
+            new Repositories.CommentTypeRepository(LocalDb).Insert(ct);
             
             ct = new CommentType { Code = "A", Description = "Animal", Author = new Person(1) };
-            CommentTypeRepository.Insert(ct);
+            new Repositories.CommentTypeRepository(LocalDb).Insert(ct);
             
             ct = new CommentType { Code = "S", Description = "Seeds", Author = new Person(1) };
-            CommentTypeRepository.Insert(ct);
+            new Repositories.CommentTypeRepository(LocalDb).Insert(ct);
             
             ct = new CommentType { Code = "C", Description = "Contacts", Author = new Person(1) };
-            CommentTypeRepository.Insert(ct);
+            new Repositories.CommentTypeRepository(LocalDb).Insert(ct);
             
             ct = new CommentType { Code = "PG", Description = "Planting", Author = new Person(1) };
-            CommentTypeRepository.Insert(ct);
+            new Repositories.CommentTypeRepository(LocalDb).Insert(ct);
             
             ct = new CommentType { Code = "PR", Description = "Preservation", Author = new Person(1) };
-            CommentTypeRepository.Insert(ct);
+            new Repositories.CommentTypeRepository(LocalDb).Insert(ct);
             
             ct = new CommentType { Code = "I", Description = "Inventory", Author = new Person(1) };
-            CommentTypeRepository.Insert(ct);
+            new Repositories.CommentTypeRepository(LocalDb).Insert(ct);
 
 			#endregion
 
@@ -1151,37 +1151,37 @@ namespace DataAccess.Local
             #region MeasurementUnit
 
             var mu = new MeasurementUnit { Code = "M", Description = "Metre(s)", Author = new Person(1) };
-            MeasurementUnitRepository.Insert(mu);
+            Infrastructure.CodeTables.MeasurementUnits(LocalDb).Insert(mu);
             
             mu = new MeasurementUnit { Code = "item", Description = "Item(s)", Author = new Person(1) };
-            MeasurementUnitRepository.Insert(mu);
+            Infrastructure.CodeTables.MeasurementUnits(LocalDb).Insert(mu);
 
             mu = new MeasurementUnit { Code = "cm", Description = "Centimetre(s)", Author = new Person(1) };
-            MeasurementUnitRepository.Insert(mu);
+            Infrastructure.CodeTables.MeasurementUnits(LocalDb).Insert(mu);
 
             mu = new MeasurementUnit { Code = "mm", Description = "Millimetre(s)", Author = new Person(1) };
-            MeasurementUnitRepository.Insert(mu);
+            Infrastructure.CodeTables.MeasurementUnits(LocalDb).Insert(mu);
 
             mu = new MeasurementUnit { Code = "L", Description = "Litre(s)", Author = new Person(1) };
-            MeasurementUnitRepository.Insert(mu);
+            Infrastructure.CodeTables.MeasurementUnits(LocalDb).Insert(mu);
 
             mu = new MeasurementUnit { Code = "ml", Description = "Millilitre(s)", Author = new Person(1) };
-            MeasurementUnitRepository.Insert(mu);
+            Infrastructure.CodeTables.MeasurementUnits(LocalDb).Insert(mu);
 
             mu = new MeasurementUnit { Code = "g", Description = "Gram(s)", Author = new Person(1) };
-            MeasurementUnitRepository.Insert(mu);
+            Infrastructure.CodeTables.MeasurementUnits(LocalDb).Insert(mu);
 
             mu = new MeasurementUnit { Code = "mg", Description = "Milligram(s)", Author = new Person(1) };
-            MeasurementUnitRepository.Insert(mu);
+            Infrastructure.CodeTables.MeasurementUnits(LocalDb).Insert(mu);
 
             mu = new MeasurementUnit { Code = "gal", Description = "Gallon(s)", Author = new Person(1) };
-            MeasurementUnitRepository.Insert(mu);
+            Infrastructure.CodeTables.MeasurementUnits(LocalDb).Insert(mu);
 
             mu = new MeasurementUnit { Code = "tsp", Description = "Teaspoon(s)", Author = new Person(1) };
-            MeasurementUnitRepository.Insert(mu);
+            Infrastructure.CodeTables.MeasurementUnits(LocalDb).Insert(mu);
 
             mu = new MeasurementUnit { Code = "tbsp", Description = "Tablespoon(s)", Author = new Person(1) };
-            MeasurementUnitRepository.Insert(mu);
+            Infrastructure.CodeTables.MeasurementUnits(LocalDb).Insert(mu);
 
             #endregion
 
@@ -2053,7 +2053,7 @@ namespace DataAccess.Local
 				ToDoType = new ToDoType(6),	//educational
 				PercentDone = 0
 			};
-            ToDoRepository.Insert(todo);
+            new Repositories.ToDoRepository(LocalDb).Insert(todo);
 
             #endregion
 
@@ -2118,23 +2118,23 @@ namespace DataAccess.Local
             #region GardenBeds
 
             var gbt = new GardenBedType { Code = "IG", Description = "In Ground", Author = new Person(1) };
-            GardenBedTypeRepository.Insert(gbt);
+            new Repositories.GardenBedTypeRepository(LocalDb).Insert(gbt);
 
             gbt = new GardenBedType { Code = "HM", Description = "Hugel Mound", Author = new Person(1) };
-            GardenBedTypeRepository.Insert(gbt);
+            new Repositories.GardenBedTypeRepository(LocalDb).Insert(gbt);
 
             gbt = new GardenBedType { Code = "RB", Description = "Raised Bed", Author = new Person(1) };
-            GardenBedTypeRepository.Insert(gbt);
+            new Repositories.GardenBedTypeRepository(LocalDb).Insert(gbt);
 
             gbt = new GardenBedType { Code = "P", Description = "Pot", Author = new Person(1) };
-            GardenBedTypeRepository.Insert(gbt);
+            new Repositories.GardenBedTypeRepository(LocalDb).Insert(gbt);
 
             var gb = new GardenBed
             {
 	            Code = "GRD", Description = "Ground", Author = Person.Gaia(), Type = new GardenBedType(1),
 	            PermacultureZone = 0, Location = new Location(1)
             };
-            GardenBedRepository.Insert(gb);
+            new Repositories.GardenBedRepository(LocalDb).Insert(gb);
             
             #endregion
             
@@ -2160,47 +2160,47 @@ namespace DataAccess.Local
             #region EventTypes
             
             var et = new AnEventType() { Description = "Unknown" };
-            AnEventTypeRepository.Insert(et);
+            new Repositories.AnEventTypeRepository(LocalDb).Insert(et);
             
             et = new AnEventType() { Description = "Birthday" };
-            AnEventTypeRepository.Insert(et);
+            new Repositories.AnEventTypeRepository(LocalDb).Insert(et);
             
             et = new AnEventType() { Description = "Anniversary" };
-            AnEventTypeRepository.Insert(et);
+            new Repositories.AnEventTypeRepository(LocalDb).Insert(et);
             
             et = new AnEventType() { Description = "Gardening" };
-            AnEventTypeRepository.Insert(et);
+            new Repositories.AnEventTypeRepository(LocalDb).Insert(et);
             
             et = new AnEventType() { Description = "Household" };
-            AnEventTypeRepository.Insert(et);
+            new Repositories.AnEventTypeRepository(LocalDb).Insert(et);
             
             et = new AnEventType() { Description = "Financial" };
-            AnEventTypeRepository.Insert(et);
+            new Repositories.AnEventTypeRepository(LocalDb).Insert(et);
             
             et = new AnEventType() { Description = "Holiday" };
-            AnEventTypeRepository.Insert(et);
+            new Repositories.AnEventTypeRepository(LocalDb).Insert(et);
             
             #endregion
             
             #region StarterTypes
             
             var st = new StarterType() { Code = "SEED", Description = "Seeds" };
-            StarterTypeRepository.Insert(st);
+            Infrastructure.CodeTables.StarterTypes(LocalDb).Insert(st);
             
             st = new StarterType() { Code = "BROOT", Description = "Bare Root" };
-            StarterTypeRepository.Insert(st);
+            Infrastructure.CodeTables.StarterTypes(LocalDb).Insert(st);
             
             st = new StarterType() { Code = "CUT", Description = "Cutting" };
-            StarterTypeRepository.Insert(st);
+            Infrastructure.CodeTables.StarterTypes(LocalDb).Insert(st);
             
             st = new StarterType() { Code = "PURCHPLNT", Description = "Purchased Plant" };
-            StarterTypeRepository.Insert(st);
+            Infrastructure.CodeTables.StarterTypes(LocalDb).Insert(st);
             
             st = new StarterType() { Code = "SAPL", Description = "Sapling" };
-            StarterTypeRepository.Insert(st);
+            Infrastructure.CodeTables.StarterTypes(LocalDb).Insert(st);
             
             st = new StarterType() { Code = "VOL", Description = "Volunteer" };
-            StarterTypeRepository.Insert(st);
+            Infrastructure.CodeTables.StarterTypes(LocalDb).Insert(st);
             
             #endregion
             
@@ -2321,7 +2321,7 @@ namespace DataAccess.Local
 	            Assignee = new Person(1), Assigner = new Person(1)
             };
         
-            AnEventRepository.Insert(e);
+            new Repositories.AnEventRepository(LocalDb).Insert(e);
             
             startDate = new DateTime(DateTime.Today.Year, 12, 24);
             year = startDate >= DateTime.Today ? startDate.Year - 1 : startDate.Year;
@@ -2333,7 +2333,7 @@ namespace DataAccess.Local
 	            EventEndDate = new DateTime(year+1, 1, 20), LastTriggerDate = startDate,
 	            Assignee = new Person(1), Assigner = new Person(1)
             };
-            AnEventRepository.Insert(e);
+            new Repositories.AnEventRepository(LocalDb).Insert(e);
             
             startDate = new DateTime(DateTime.Today.Year, 1, 21);
             year = startDate >= DateTime.Today ? startDate.Year - 1 : startDate.Year;
@@ -2345,7 +2345,7 @@ namespace DataAccess.Local
 	            EventEndDate = new DateTime(year, 2, 17), LastTriggerDate = startDate,
 	            Assignee = new Person(1), Assigner = new Person(1)
             };
-            AnEventRepository.Insert(e);
+            new Repositories.AnEventRepository(LocalDb).Insert(e);
             
             startDate = new DateTime(DateTime.Today.Year, 2, 18);
             year = startDate >= DateTime.Today ? startDate.Year - 1 : startDate.Year;
@@ -2357,7 +2357,7 @@ namespace DataAccess.Local
 	            EventEndDate = new DateTime(year, 3, 17), LastTriggerDate = startDate,
 	            Assignee = new Person(1), Assigner = new Person(1)
             };
-            AnEventRepository.Insert(e);
+            new Repositories.AnEventRepository(LocalDb).Insert(e);
             
             startDate = new DateTime(DateTime.Today.Year, 3, 18);
             year = startDate >= DateTime.Today ? startDate.Year - 1 : startDate.Year;
@@ -2369,7 +2369,7 @@ namespace DataAccess.Local
 	            EventEndDate = new DateTime(year, 4, 14), LastTriggerDate = startDate,
 	            Assignee = new Person(1), Assigner = new Person(1)
             };
-            AnEventRepository.Insert(e);
+            new Repositories.AnEventRepository(LocalDb).Insert(e);
 
             startDate = new DateTime(DateTime.Today.Year, 4, 15);
             year = startDate >= DateTime.Today ? startDate.Year - 1 : startDate.Year;
@@ -2381,7 +2381,7 @@ namespace DataAccess.Local
 	            EventEndDate = new DateTime(year, 5, 12), LastTriggerDate = startDate,
 	            Assignee = new Person(1), Assigner = new Person(1)
             };
-            AnEventRepository.Insert(e);
+            new Repositories.AnEventRepository(LocalDb).Insert(e);
             
             startDate = new DateTime(DateTime.Today.Year, 5, 13);
             year = startDate >= DateTime.Today ? startDate.Year - 1 : startDate.Year;
@@ -2393,7 +2393,7 @@ namespace DataAccess.Local
 	            EventEndDate = new DateTime(year, 6, 9), LastTriggerDate = startDate,
 	            Assignee = new Person(1), Assigner = new Person(1)
             };
-            AnEventRepository.Insert(e);
+            new Repositories.AnEventRepository(LocalDb).Insert(e);
             
             startDate = new DateTime(DateTime.Today.Year, 6, 10);
             year = startDate >= DateTime.Today ? startDate.Year - 1 : startDate.Year;
@@ -2405,7 +2405,7 @@ namespace DataAccess.Local
 	            EventEndDate = new DateTime(year, 7, 7), LastTriggerDate = startDate,
 	            Assignee = new Person(1), Assigner = new Person(1)
             };
-            AnEventRepository.Insert(e);
+            new Repositories.AnEventRepository(LocalDb).Insert(e);
             
             startDate = new DateTime(DateTime.Today.Year, 7, 8);
             year = startDate >= DateTime.Today ? startDate.Year - 1 : startDate.Year;
@@ -2417,7 +2417,7 @@ namespace DataAccess.Local
 	            EventEndDate = new DateTime(year, 8, 4), LastTriggerDate = startDate,
 	            Assignee = new Person(1), Assigner = new Person(1)
             };
-            AnEventRepository.Insert(e);
+            new Repositories.AnEventRepository(LocalDb).Insert(e);
             
             startDate = new DateTime(DateTime.Today.Year, 8, 5);
             year = startDate >= DateTime.Today ? startDate.Year - 1 : startDate.Year;
@@ -2429,7 +2429,7 @@ namespace DataAccess.Local
 	            EventEndDate = new DateTime(year, 9, 1), LastTriggerDate = startDate,
 	            Assignee = new Person(1), Assigner = new Person(1)
             };
-            AnEventRepository.Insert(e);
+            new Repositories.AnEventRepository(LocalDb).Insert(e);
             
             startDate = new DateTime(DateTime.Today.Year, 9, 2);
             year = startDate >= DateTime.Today ? startDate.Year - 1 : startDate.Year;
@@ -2441,7 +2441,7 @@ namespace DataAccess.Local
 	            EventEndDate = new DateTime(year, 9, 29), LastTriggerDate = startDate,
 	            Assignee = new Person(1), Assigner = new Person(1)
             };
-            AnEventRepository.Insert(e);
+            new Repositories.AnEventRepository(LocalDb).Insert(e);
             
             startDate = new DateTime(DateTime.Today.Year, 9, 30);
             year = startDate >= DateTime.Today ? startDate.Year - 1 : startDate.Year;
@@ -2453,7 +2453,7 @@ namespace DataAccess.Local
 	            EventEndDate = new DateTime(year, 10, 27), LastTriggerDate = startDate,
 	            Assignee = new Person(1), Assigner = new Person(1)
             };
-            AnEventRepository.Insert(e);
+            new Repositories.AnEventRepository(LocalDb).Insert(e);
             
             startDate = new DateTime(DateTime.Today.Year, 10, 28);
             year = startDate >= DateTime.Today ? startDate.Year - 1 : startDate.Year;
@@ -2465,7 +2465,7 @@ namespace DataAccess.Local
 	            EventEndDate = new DateTime(year, 11, 23), LastTriggerDate = startDate,
 	            Assignee = new Person(1), Assigner = new Person(1)
             };
-            AnEventRepository.Insert(e);
+            new Repositories.AnEventRepository(LocalDb).Insert(e);
             
             #endregion
             

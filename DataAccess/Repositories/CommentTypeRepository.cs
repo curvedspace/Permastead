@@ -1,19 +1,22 @@
-﻿using Models;
-using Microsoft.Data.Sqlite;
+using DataAccess.Infrastructure;
+using Models;
 using System.Data;
 
 using Dapper;
-using Npgsql;
 
-namespace DataAccess.Server
+namespace DataAccess.Repositories
 {
-    public static class CommentTypeRepository
+    public class CommentTypeRepository
     {
-        public static List<CommentType> GetAll(string conn)
+        private readonly IDbConnectionFactory _db;
+
+        public CommentTypeRepository(IDbConnectionFactory db) => _db = db;
+
+        public List<CommentType> GetAll()
         {
             try
             {
-                using (IDbConnection db = new NpgsqlConnection(conn))
+                using (IDbConnection db = _db.CreateConnection())
                 {
                     string sqlQuery = "SELECT * FROM CommentType;";
 
@@ -26,11 +29,11 @@ namespace DataAccess.Server
             }
         }
         
-        public static bool Insert(CommentType commentType)
+        public bool Insert(CommentType commentType)
         {
             try
             {
-                using (IDbConnection db = new NpgsqlConnection(DataConnection.GetServerConnectionString()))
+                using (IDbConnection db = _db.CreateConnection())
                 {
                     string sqlQuery = "INSERT INTO CommentType (Code, Description, CreationDate, StartDate, EndDate, AuthorId) " +
                         "VALUES(@Code, @Description, CURRENT_DATE, @StartDate, @EndDate, @AuthorId);";

@@ -1,5 +1,5 @@
-using DataAccess;
-using DataAccess.Local;
+using DataAccess.Infrastructure;
+using DataAccess.Repositories;
 using Models;
 
 namespace Services;
@@ -8,119 +8,41 @@ public class FoodPreservationService
 {
     public static List<FoodPreservation> GetAll(ServiceMode mode)
     {
-        var items = new List<FoodPreservation>();
-
-        if (mode == ServiceMode.Local)
-        {
-            items = DataAccess.Local.PreservationRepository.GetAll(DataConnection.GetLocalDataSource());
-        }
-        else
-        {
-            items = DataAccess.Server.PreservationRepository.GetAll(DataConnection.GetServerConnectionString());
-        }
-
-        return items;
+        return new PreservationRepository(mode.Connections()).GetAll();
     }
     
     public static List<FoodPreservationType> GetAllPreservationTypes(ServiceMode mode)
     {
-        return DataAccess.Infrastructure.CodeTables.PreservationTypes(mode.Connections()).GetAll();
+        return CodeTables.PreservationTypes(mode.Connections()).GetAll();
     }
 
     public static List<PreservationStatus> GetAllPreservationStatuses(ServiceMode mode)
     {
-        return DataAccess.Infrastructure.CodeTables.PreservationStatuses(mode.Connections()).GetAll();
+        return CodeTables.PreservationStatuses(mode.Connections()).GetAll();
     }
     
     public static bool CommitRecord(ServiceMode mode, FoodPreservation item)
     {
-        bool rtnValue = false;
-        
-        if (item.Id > 0)
-        {
-            if (mode == ServiceMode.Local)
-            {
-                DataAccess.Local.PreservationRepository.Update(DataConnection.GetLocalDataSource(), item);
-            }
-            else
-            {
-                DataAccess.Server.PreservationRepository.Update(DataConnection.GetServerConnectionString(), item);
-            }
-            
-        }
-        else
-        {
-            // insert new record
-            if (mode == ServiceMode.Local)
-            {
-                DataAccess.Local.PreservationRepository.Insert(DataConnection.GetLocalDataSource(),item);
-            }
-            else
-            {
-                DataAccess.Server.PreservationRepository.Insert(DataConnection.GetServerConnectionString(),item);
-            }
-        }
+        var repository = new PreservationRepository(mode.Connections());
 
-        return rtnValue;
-        
+        // update existing records, insert new ones
+        return item.Id > 0 ? repository.Update(item) : repository.Insert(item);
     }
     
     public static List<FoodPreservationObservation> GetObservationsForPreservation(ServiceMode mode, long id)
     {
-        var obs = new List<FoodPreservationObservation>();
-
-        if (mode == ServiceMode.Local)
-        {
-            obs = DataAccess.Local.PreservationRepository.GetAllObservationsForPreservation(DataConnection.GetLocalDataSource(), id);
-        }
-        else
-        {
-            obs = DataAccess.Server.PreservationRepository.GetAllObservationsForPreservation(DataConnection.GetServerConnectionString(), id);
-        }
-
-        return obs;
+        return new PreservationRepository(mode.Connections()).GetAllObservationsForPreservation(id);
     }
     
     public static List<FoodPreservationObservation> GetAllPreservationObservations(ServiceMode mode)
     {
-        var obs = new List<FoodPreservationObservation>();
-
-        if (mode == ServiceMode.Local)
-        {
-            obs = PreservationRepository.GetAllPreservationObservations(DataConnection.GetLocalDataSource());
-        }
-        else
-        {
-            obs = DataAccess.Server.PreservationRepository.GetAllPreservationObservations(DataConnection.GetServerConnectionString());
-        }
-
-        return obs;
+        return new PreservationRepository(mode.Connections()).GetAllPreservationObservations();
     }
     
     public static bool AddPreservationObservation(ServiceMode mode, FoodPreservationObservation obs)
     {
-        bool rtnValue = false;
-        
-        if (obs != null)
-        {
-            if (obs.FoodPreservation.Id > 0)
-            {
-                // insert new record
-                if (mode == ServiceMode.Local)
-                {
-                    DataAccess.Local.PreservationRepository.InsertPreservationObservation(
-                        DataConnection.GetLocalDataSource(), 
-                        obs);
-                }
-                else
-                {
-                    DataAccess.Server.PreservationRepository.InsertPreservationObservation(
-                        DataConnection.GetServerConnectionString(), 
-                        obs);
-                }
-            }
-        }
+        if (obs == null || obs.FoodPreservation.Id <= 0) return false;
 
-        return rtnValue;
+        return new PreservationRepository(mode.Connections()).InsertPreservationObservation(obs);
     }
 }

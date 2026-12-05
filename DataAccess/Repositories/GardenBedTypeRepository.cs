@@ -1,18 +1,24 @@
-﻿using Dapper;
-using System.Data;
-using Npgsql;
+using DataAccess.Infrastructure;
+using Dapper;
 
 using Models;
 
-namespace DataAccess.Server
+using System.Data;
+
+
+namespace DataAccess.Repositories
 {
-    public static class GardenBedTypeRepository
+    public class GardenBedTypeRepository
     {
-        public static List<GardenBedType> GetAll(string conn)
+        private readonly IDbConnectionFactory _db;
+
+        public GardenBedTypeRepository(IDbConnectionFactory db) => _db = db;
+
+        public List<GardenBedType> GetAll()
         {
             try
             {
-                using (IDbConnection db = new NpgsqlConnection(conn))
+                using (IDbConnection db = _db.CreateConnection())
                 {
                     string sqlQuery = "SELECT * FROM GardenBedType ORDER BY Description;";
 
@@ -25,11 +31,11 @@ namespace DataAccess.Server
             }
         }
         
-        public static bool Insert(GardenBedType gbt)
+        public bool Insert(GardenBedType gbt)
         {
             try
             {
-                using (IDbConnection db = new NpgsqlConnection(DataConnection.GetServerConnectionString()))
+                using (IDbConnection db = _db.CreateConnection())
                 {
                     string sqlQuery = "INSERT INTO GardenBedType (Code, Description, CreationDate, StartDate, EndDate, AuthorId) " +
                         "VALUES(@Code, @Description, CURRENT_DATE, @StartDate, @EndDate, @AuthorId);";

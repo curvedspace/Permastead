@@ -1,19 +1,21 @@
+using DataAccess.Infrastructure;
 using System.Data;
-using Common;
 using Dapper;
-using Microsoft.Data.Sqlite;
 using Models;
-using Npgsql;
 
-namespace DataAccess.Server;
+namespace DataAccess.Repositories;
 
 public class AnEventTypeRepository
 {
-    public static List<AnEventType> GetAll(string conn)
+    private readonly IDbConnectionFactory _db;
+
+    public AnEventTypeRepository(IDbConnectionFactory db) => _db = db;
+
+    public List<AnEventType> GetAll()
     {
         try
         {
-            using (IDbConnection db = new NpgsqlConnection(conn))
+            using (IDbConnection db = _db.CreateConnection())
             {
                 string sqlQuery = "SELECT * FROM EventType ORDER BY Description;";
 
@@ -26,11 +28,11 @@ public class AnEventTypeRepository
         }
     }
     
-    public static AnEventType? GetFromCode(string code)
+    public AnEventType? GetFromCode(string code)
     {
         try
         {
-            using (IDbConnection db = new NpgsqlConnection(DataConnection.GetServerConnectionString()))
+            using (IDbConnection db = _db.CreateConnection())
             {
                 string sqlQuery = "SELECT * FROM EventType WHERE Code = @Code;";
 
@@ -43,11 +45,11 @@ public class AnEventTypeRepository
         }            
     }
     
-    public static AnEventType? GetFromId(long id)
+    public AnEventType? GetFromId(long id)
     {
         try
         {
-            using (IDbConnection db = new NpgsqlConnection(DataConnection.GetServerConnectionString()))
+            using (IDbConnection db = _db.CreateConnection())
             {
                 string sqlQuery = "SELECT * FROM EventType WHERE Id = @Id;";
 
@@ -60,11 +62,11 @@ public class AnEventTypeRepository
         }
     }
 
-    public static bool Insert(AnEventType anEventType)
+    public bool Insert(AnEventType anEventType)
     {
         try
         {
-            using (IDbConnection db = new NpgsqlConnection(DataConnection.GetServerConnectionString()))
+            using (IDbConnection db = _db.CreateConnection())
             {
                 string sqlQuery = "INSERT INTO EventType (Description, CreationDate, StartDate, EndDate) " +
                                   "VALUES(@Description, CURRENT_DATE, @StartDate, @EndDate);";
@@ -77,5 +79,4 @@ public class AnEventTypeRepository
             return false;
         }
     }
-    
 }

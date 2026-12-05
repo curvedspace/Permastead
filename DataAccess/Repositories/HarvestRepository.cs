@@ -1,13 +1,22 @@
-using System.Data;
+using DataAccess.Infrastructure;
 using Dapper;
+
+
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Text;
 using Models;
-using Npgsql;
 
-namespace DataAccess.Server;
+namespace DataAccess.Repositories;
 
-public static class HarvestRepository
+public class HarvestRepository
 {
-    public static List<Harvest> GetAll(string conn)
+    private readonly IDbConnectionFactory _db;
+
+    public HarvestRepository(IDbConnectionFactory db) => _db = db;
+
+    public List<Harvest> GetAll()
     {
         try
         {
@@ -22,11 +31,13 @@ public static class HarvestRepository
                 "from harvest h, harvesttype ht, measurementtype mt, person p, animal a " + 
                 "where h.harvesttypeid = ht.id and ht.description = 'Animal' and h.harvestentityid = a.id and h.authorid = p.id and h.measurementtypeid = mt.id " + 
                 "union select h.id, h.harvesttypeid, ht.description, h.harvestentityid, 'Unknown' as auxname, h.description, h.measurement, h.measurementtypeid, mt.code, mt.description, h.comment, h.creationdate, h.harvestdate, h.authorid, p.firstname, p.lastname " + 
-                "from harvest h, harvesttype ht, measurementtype mt, person p, animal a where h.harvesttypeid = ht.id and ht.description = 'Material' and h.authorid = p.id and h.measurementtypeid = mt.id " + 
-                "union select h.id, h.harvesttypeid, ht.description, h.harvestentityid, 'Unknown' as auxname, h.description, h.measurement, h.measurementtypeid, mt.code, mt.description, h.comment, h.creationdate, h.harvestdate, h.authorid, p.firstname, p.lastname " + 
-                "from harvest h, harvesttype ht, measurementtype mt, person p, animal a where h.harvesttypeid = ht.id and ht.description = 'Other' and h.authorid = p.id and h.measurementtypeid = mt.id ";
+                // Material/Other harvests have no linked entity. (These branches used to list "animal a"
+                // without joining it, which hid them entirely whenever no animals had been recorded.)
+                "from harvest h, harvesttype ht, measurementtype mt, person p where h.harvesttypeid = ht.id and ht.description = 'Material' and h.authorid = p.id and h.measurementtypeid = mt.id " +
+                "union select h.id, h.harvesttypeid, ht.description, h.harvestentityid, 'Unknown' as auxname, h.description, h.measurement, h.measurementtypeid, mt.code, mt.description, h.comment, h.creationdate, h.harvestdate, h.authorid, p.firstname, p.lastname " +
+                "from harvest h, harvesttype ht, measurementtype mt, person p where h.harvesttypeid = ht.id and ht.description = 'Other' and h.authorid = p.id and h.measurementtypeid = mt.id ";
 
-            using (IDbConnection connection = new NpgsqlConnection(conn))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -79,11 +90,11 @@ public static class HarvestRepository
         }
     }
     
-    public static bool Insert(Harvest item)
+    public bool Insert(Harvest item)
     {
         try
         {
-            using (IDbConnection db = new NpgsqlConnection(DataConnection.GetServerConnectionString()))
+            using (IDbConnection db = _db.CreateConnection())
             {
                 string sqlQuery = "INSERT INTO Harvest (HarvestTypeId, HarvestEntityId, Description, Measurement, MeasurementTypeId, Comment, AuthorId, CreationDate, HarvestDate) " +
                                   "VALUES(@HarvestTypeId, @HarvestEntityId, @Description, @Measurement, @MeasurementTypeId, @Comment, @AuthorId, CURRENT_DATE, @HarvestDate);";
@@ -97,11 +108,11 @@ public static class HarvestRepository
         }
     }
     
-    public static bool Update(Harvest item)
+    public bool Update(Harvest item)
     {
         try
         {
-            using (IDbConnection db = new NpgsqlConnection(DataConnection.GetServerConnectionString()))
+            using (IDbConnection db = _db.CreateConnection())
             {
                 string sqlQuery = "UPDATE Harvest SET HarvestTypeId = @HarvestTypeId, HarvestEntityId = @HarvestEntityId, Description = @Description, HarvestDate = @HarvestDate, Measurement = @Measurement, " +
                                   "MeasurementTypeId = @MeasurementTypeId, Comment = @Comment, AuthorId = @AuthorId " + 
@@ -116,13 +127,13 @@ public static class HarvestRepository
         }
     }
 
-    public static bool Delete(Harvest item)
+    public bool Delete(Harvest item)
     {
         try
         {
             if (item != null)
             {
-                using (IDbConnection db = new NpgsqlConnection(DataConnection.GetServerConnectionString()))
+                using (IDbConnection db = _db.CreateConnection())
                 {
                     string sqlQuery = "DELETE FROM Harvest WHERE Id = @Id;";
         

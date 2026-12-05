@@ -190,15 +190,8 @@ public partial class  EventsViewModel : ViewModelBase
             CurrentItem.CreationDate = DateTime.Now;
             CurrentItem.LastTriggerDate = CurrentItem.StartDate;
 
-            if (AppSession.ServiceMode == ServiceMode.Local)
-            {
-                rtnValue = DataAccess.Local.AnEventRepository.Insert(CurrentItem);
-            }
-            else
-            {
-                rtnValue = DataAccess.Server.AnEventRepository.Insert(CurrentItem);
-            }
-            
+            rtnValue = EventsService.CommitRecord(AppSession.ServiceMode, CurrentItem);
+
             if (rtnValue)
             {
                 Events.Add(CurrentItem);
@@ -210,16 +203,10 @@ public partial class  EventsViewModel : ViewModelBase
         }
         else
         {
-            
-            if (AppSession.ServiceMode == ServiceMode.Local)
-            {
-                rtnValue = DataAccess.Local.AnEventRepository.Update(CurrentItem);
-            }
-            else
-            {
-                rtnValue = DataAccess.Server.AnEventRepository.Update(CurrentItem);
-            }
-            
+            // only existing events are updated; a new event without a description is not saved
+            rtnValue = CurrentItem != null && CurrentItem.Id > 0 &&
+                       EventsService.CommitRecord(AppSession.ServiceMode, CurrentItem);
+
             RefreshEvents();
         }
     }

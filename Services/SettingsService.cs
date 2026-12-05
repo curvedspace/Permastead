@@ -1,7 +1,7 @@
 ﻿using DataAccess;
 using Models;
 using System.Threading;
-using DataAccess.Local;
+using DataAccess.Repositories;
 
 namespace Services
 {
@@ -74,49 +74,19 @@ namespace Services
 
         public static Dictionary<string, string> GetAllSettings(ServiceMode mode)
         {
-            if (mode == ServiceMode.Local)
-            {
-                return SettingsRepository.GetAll(DataConnection.GetLocalDataSource());
-            }
-            else
-            {
-                return DataAccess.Server.SettingsRepository.GetAll(DataConnection.GetServerConnectionString());
-            }
+            return new SettingsRepository(mode.Connections()).GetAll();
         }
 
         public static string GetSettingsForCode(string code, ServiceMode mode)
         {
-            Dictionary<string, string> settings;
+            var settings = GetAllSettings(mode);
 
-            if (mode == ServiceMode.Local)
-            {
-                settings = SettingsRepository.GetAll(DataConnection.GetLocalDataSource());
-            }
-            else
-            {
-                settings = DataAccess.Server.SettingsRepository.GetAll(DataConnection.GetServerConnectionString());
-            }
-
-            if (settings.ContainsKey(code))
-            {
-                return settings[code].ToString();
-            }
-            else
-            {
-                return "";
-            }
+            return settings.TryGetValue(code, out var value) ? value : "";
         }
 
         public static bool UpdateSetting(string code, string description, ServiceMode mode)
         {
-            if (mode == ServiceMode.Local)
-            {
-                return SettingsRepository.Update(code, description);
-            }
-            else
-            {
-                return DataAccess.Server.SettingsRepository.Update(code, description);
-            }
+            return new SettingsRepository(mode.Connections()).Update(code, description);
         }
     }
 }

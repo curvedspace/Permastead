@@ -1,14 +1,21 @@
+using DataAccess.Infrastructure;
 
+using System;
+using System.Collections.Generic;
 using System.Data;
-using Npgsql;
+using System.Text;
 
 
-namespace DataAccess.Server;
+namespace DataAccess.Repositories;
 
 public class SettingsRepository
 {
+    private readonly IDbConnectionFactory _db;
 
-    public static Dictionary<string, string> GetAll(string conn)
+    public SettingsRepository(IDbConnectionFactory db) => _db = db;
+
+
+    public Dictionary<string, string> GetAll()
     {
         var rtnDict = new Dictionary<string, string>();
         
@@ -16,7 +23,7 @@ public class SettingsRepository
         {
             string sqlQuery = "SELECT Code, Description FROM Settings;";
             
-            using (IDbConnection connection = new NpgsqlConnection(conn))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -47,23 +54,23 @@ public class SettingsRepository
         }
     }
 
-    public static bool Insert(string code, string description)
+    public bool Insert(string code, string description)
     {
         try
         {
             string sqlQuery = "INSERT INTO Settings (Code, Description, CreationDate, LastUpdated) " +
                               "VALUES(@Code, @Description, CURRENT_DATE,CURRENT_DATE);";
 
-            using (NpgsqlConnection connection = new NpgsqlConnection(DataConnection.GetLocalDataSource()))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
-                using (NpgsqlCommand command = connection.CreateCommand())
+                using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sqlQuery;
-                    command.Parameters.AddWithValue("@Code",code);
-                    command.Parameters.AddWithValue("@Description",description);
-                    
+                    command.AddParameter("@Code", code);
+                    command.AddParameter("@Description", description);
+
                     return (command.ExecuteNonQuery() == 1);
 
                 }
@@ -75,25 +82,25 @@ public class SettingsRepository
         }
     }
     
-    public static bool Update(string code, string description)
+    public bool Update(string code, string description)
     {
         try
         {
             
             if (code != null && description != null)
             {
-                using (NpgsqlConnection db = new NpgsqlConnection(DataConnection.GetServerConnectionString()))
+                using (IDbConnection db = _db.CreateConnection())
                 {
                     string sqlQuery =
                         "UPDATE Settings SET Description = @Description, LastUpdated = CURRENT_DATE " +
                         "WHERE Code = @Code;";
                     
                     db.Open();
-                    using (NpgsqlCommand command = db.CreateCommand())
+                    using (IDbCommand command = db.CreateCommand())
                     {
                         command.CommandText = sqlQuery;
-                        command.Parameters.AddWithValue("@Code",code);
-                        command.Parameters.AddWithValue("@Description",description);
+                        command.AddParameter("@Code", code);
+                        command.AddParameter("@Description", description);
             
                         return (command.ExecuteNonQuery() == 1);
                     }

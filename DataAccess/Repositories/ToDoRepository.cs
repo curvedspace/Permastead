@@ -1,6 +1,6 @@
-﻿using Dapper;
+using DataAccess.Infrastructure;
+using Dapper;
 
-using Microsoft.Data.Sqlite;
 
 using System;
 using System.Collections.Generic;
@@ -8,11 +8,15 @@ using System.Data;
 using Common;
 using Models;
 
-namespace DataAccess.Local
+namespace DataAccess.Repositories
 {
     public class ToDoRepository
     {
-        public static List<ToDo> GetAllToDos(string connectionString)
+        private readonly IDbConnectionFactory _db;
+
+        public ToDoRepository(IDbConnectionFactory db) => _db = db;
+
+        public List<ToDo> GetAllToDos()
         {
             var myTodos = new List<ToDo>();
             ToDo todo;
@@ -27,7 +31,7 @@ namespace DataAccess.Local
                 "AND td.AssignerId = p1.Id " +
                 "AND td.AssigneeId = p2.Id ORDER BY td.DueDate DESC";
 
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -75,7 +79,7 @@ namespace DataAccess.Local
             }
         }
         
-        public static ToDo GetToDoFromId(string connectionString, long id)
+        public ToDo GetToDoFromId(long id)
         {
             ToDo todo= null;
 
@@ -90,14 +94,14 @@ namespace DataAccess.Local
                 "AND td.Id = @id " +
                 "AND td.AssigneeId = p2.Id ORDER BY td.DueDate DESC";
 
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
-                    command.Parameters.Add(new SqliteParameter("@id", id));
+                    command.AddParameter("@id", id);
                     
                     var dr = command.ExecuteReader();
 
@@ -139,7 +143,7 @@ namespace DataAccess.Local
             }
         }
 
-        public static List<SearchResult> GetSearchResults(string connectionString, string searchText)
+        public List<SearchResult> GetSearchResults(string searchText)
         {
             var results = new List<SearchResult>();
 
@@ -154,7 +158,7 @@ namespace DataAccess.Local
                 "AND lower(td.Description) LIKE @pattern " +
                 "AND td.AssigneeId = p2.Id ORDER BY td.DueDate DESC";
 
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -183,7 +187,7 @@ namespace DataAccess.Local
             }
         }
         
-        public static List<ToDo> GetActiveToDos(string connectionString)
+        public List<ToDo> GetActiveToDos()
         {
             var myTodos = new List<ToDo>();
             ToDo todo;
@@ -199,7 +203,7 @@ namespace DataAccess.Local
                 "AND tds.Description NOT IN ('Complete','Abandoned') " +
                 "AND td.AssigneeId = p2.Id ORDER BY td.DueDate ASC";
 
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
@@ -247,7 +251,7 @@ namespace DataAccess.Local
             }
         }
 
-        public static List<ToDo> GetUpcomingToDos(string connectionString, long daysInAdvance)
+        public List<ToDo> GetUpcomingToDos(long daysInAdvance)
         {
             var myTodos = new List<ToDo>();
             ToDo todo;
@@ -263,15 +267,15 @@ namespace DataAccess.Local
                 "AND ((td.DueDate BETWEEN @startDate AND @upcomingDate) OR (td.DueDate < @startDate AND td.PercentDone < 100)) " +
                 "AND td.AssigneeId = p2.Id ORDER BY td.DueDate DESC";
 
-            using (IDbConnection connection = new SqliteConnection(connectionString))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
-                    command.Parameters.Add(new SqliteParameter("@startDate", DateTime.Today.AddDays(-1)));
-                    command.Parameters.Add(new SqliteParameter("@upcomingDate", DateTime.Today.AddDays(daysInAdvance)));
+                    command.AddParameter("@startDate", DateTime.Today.AddDays(-1));
+                    command.AddParameter("@upcomingDate", DateTime.Today.AddDays(daysInAdvance));
                     
                     var dr = command.ExecuteReader();
 
@@ -317,14 +321,14 @@ namespace DataAccess.Local
             }
         }
         
-        public static bool Insert(ToDo todo)
+        public bool Insert(ToDo todo)
         {
             try
             {
                 if (todo != null && todo.ToDoStatus.Description == "Complete")
                     todo.PercentDone = 100;
 
-                using (IDbConnection db = new SqliteConnection(DataConnection.GetLocalDataSource()))
+                using (IDbConnection db = _db.CreateConnection())
                 {
                     string sqlQuery = "INSERT INTO ToDo (Description, StartDate, DueDate, CreationDate, ToDoTypeId, AssignerId, AssigneeId, ToDoStatusId, PercentDone, LastUpdatedDate) " +
                         "VALUES(@Description, @StartDate, @DueDate, CURRENT_DATE, @ToDoTypeId, @AssignerId, @AssigneeId, @ToDoStatusId, @PercentDone, CURRENT_TIMESTAMP);";
@@ -338,7 +342,7 @@ namespace DataAccess.Local
             }
         }
         
-        public static bool Update(ToDo todo)
+        public bool Update(ToDo todo)
         {
             try
             {
@@ -347,7 +351,7 @@ namespace DataAccess.Local
 
                 if (todo != null)
                 {
-                    using (IDbConnection db = new SqliteConnection(DataConnection.GetLocalDataSource()))
+                    using (IDbConnection db = _db.CreateConnection())
                     {
                         string sqlQuery =
                             "UPDATE ToDo SET Description = @Description, StartDate = @StartDate, DueDate = @DueDate, ToDoTypeId = @ToDoTypeId, " +
@@ -368,13 +372,13 @@ namespace DataAccess.Local
             }
         }
 
-        public static bool Delete(ToDo todo)
+        public bool Delete(ToDo todo)
         {
             try
             {
                 if (todo != null)
                 {
-                    using (IDbConnection db = new SqliteConnection(DataConnection.GetLocalDataSource()))
+                    using (IDbConnection db = _db.CreateConnection())
                     {
                         string sqlQuery = "DELETE FROM ToDo WHERE Id = @Id;";
                         return (db.Execute(sqlQuery, todo) == 1);
@@ -391,7 +395,7 @@ namespace DataAccess.Local
             }
         }
         
-        public static bool DoesToDoExist(string? description)
+        public bool DoesToDoExist(string? description)
         {
             long count = 0;
             
@@ -401,13 +405,13 @@ namespace DataAccess.Local
                 "AND tds.Description != 'Complete' " +
                 "AND td.Description = @description";
 
-            using (IDbConnection connection = new SqliteConnection(DataConnection.GetLocalDataSource()))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
                 using (var command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
-                    command.Parameters.Add(new SqliteParameter("@description", description));
+                    command.AddParameter("@description", description);
                         
                     var dr = command.ExecuteReader();
 

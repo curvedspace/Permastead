@@ -160,18 +160,8 @@ namespace Services
         
         public static List<CommentType> GetCommentTypes(ServiceMode mode)
         {
-            var commentTypes = new List<CommentType>();
+            var commentTypes = new DataAccess.Repositories.CommentTypeRepository(mode.Connections()).GetAll();
 
-            if (mode == ServiceMode.Local)
-            {
-                commentTypes = CommentTypeRepository.GetAll(DataConnection.GetLocalDataSource());
-            }
-            else
-            {
-                commentTypes = DataAccess.Server.CommentTypeRepository.GetAll(DataConnection.GetServerConnectionString());
-            }
-            
-            
             commentTypes = commentTypes.OrderBy(x => x.Description).ToList();
             
             return commentTypes;
@@ -227,7 +217,7 @@ namespace Services
                             rtnValue = PlantingsRepository.UpdatePlantingObservation(DataConnection.GetLocalDataSource(), obs);
                             break;
                         case 8: //preservation
-                            rtnValue = PreservationRepository.UpdatePreservationObservation(DataConnection.GetLocalDataSource(), obs);
+                            rtnValue = new DataAccess.Repositories.PreservationRepository(mode.Connections()).UpdatePreservationObservation(obs);
                             break;
                         case 9: //inventory
                             rtnValue = InventoryRepository.UpdateInventoryObservation(DataConnection.GetLocalDataSource(), obs);
@@ -263,7 +253,7 @@ namespace Services
                                 rtnValue = DataAccess.Server.PlantingsRepository.UpdatePlantingObservation(DataConnection.GetServerDataSource(), obs);
                                 break;
                             case 8: //preservation
-                                rtnValue = DataAccess.Server.PreservationRepository.UpdatePreservationObservation(DataConnection.GetServerDataSource(), obs);
+                                rtnValue = new DataAccess.Repositories.PreservationRepository(mode.Connections()).UpdatePreservationObservation(obs);
                                 break;
                             case 9: //inventory
                                 rtnValue = DataAccess.Server.InventoryRepository.UpdateInventoryObservation(DataConnection.GetServerDataSource(), obs);
@@ -367,7 +357,7 @@ namespace Services
                         obs = PlantingsRepository.GetObservationById(DataConnection.GetLocalDataSource(), id);
                         break;
                     case "Preservation":
-                        obs = PreservationRepository.GetObservationById(DataConnection.GetLocalDataSource(), id);
+                        obs = new DataAccess.Repositories.PreservationRepository(mode.Connections()).GetObservationById(id);
                         break;
                     case "Inventory":
                         obs = InventoryRepository.GetObservationById(DataConnection.GetLocalDataSource(), id);
@@ -396,7 +386,7 @@ namespace Services
                         obs = DataAccess.Server.PlantingsRepository.GetObservationById(DataConnection.GetServerConnectionString(),id); 
                         break;
                     case "Preservation":
-                        obs = DataAccess.Server.PreservationRepository.GetObservationById(DataConnection.GetServerConnectionString(),id); 
+                        obs = new DataAccess.Repositories.PreservationRepository(mode.Connections()).GetObservationById(id); 
                         break;
                     case "Inventory":
                         obs = DataAccess.Server.InventoryRepository.GetObservationById(DataConnection.GetServerConnectionString(),id); 

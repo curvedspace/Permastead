@@ -121,14 +121,7 @@ public partial class PlantingWizard : Window
                 newLocation.Description = currentLocation;
                 newLocation.Code = TextUtils.Codify(currentLocation,10);
                 
-                if (AppSession.ServiceMode == ServiceMode.Local)
-                {
-                    DataAccess.Local.GardenBedRepository.Insert(newLocation);
-                }
-                else
-                {
-                    DataAccess.Server.GardenBedRepository.Insert(newLocation);
-                }
+                Services.PlantingsService.CommitGardenBed(AppSession.ServiceMode, newLocation);
             
                 beds = Services.PlantingsService.GetGardenBeds(AppSession.ServiceMode);
                 foreach (var bed in beds)

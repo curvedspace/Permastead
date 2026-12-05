@@ -1,5 +1,5 @@
-using DataAccess;
-using DataAccess.Local;
+using DataAccess.Infrastructure;
+using DataAccess.Repositories;
 using Models;
 
 namespace Services;
@@ -8,74 +8,26 @@ public class HarvestService
 {
     public static List<Harvest> GetAllHarvests(ServiceMode mode)
     {
-        var harvests = new List<Harvest>();
-
-        if (mode == ServiceMode.Local)
-        {
-            harvests = DataAccess.Local.HarvestRepository.GetAll(DataConnection.GetLocalDataSource());
-        }
-        else
-        {
-            harvests = DataAccess.Server.HarvestRepository.GetAll(DataConnection.GetServerConnectionString());
-        }
-
-        return harvests;
+        return new HarvestRepository(mode.Connections()).GetAll();
     }
-    
+
     public static List<HarvestType> GetAllHarvestTypes(ServiceMode mode)
     {
-        return DataAccess.Infrastructure.CodeTables.HarvestTypes(mode.Connections()).GetAll();
+        return CodeTables.HarvestTypes(mode.Connections()).GetAll();
     }
-    
+
     public static bool CommitRecord(ServiceMode mode, Harvest item)
     {
-        bool rtnValue = false;
-        
-        if (item.Id > 0)
-        {
-            if (mode == ServiceMode.Local)
-            {
-                HarvestRepository.Update(item);
-            }
-            else
-            {
-                DataAccess.Server.HarvestRepository.Update(item);
-            }
-            
-        }
-        else
-        {
-            // insert new record
-            if (mode == ServiceMode.Local)
-            {
-                HarvestRepository.Insert(item);
-            }
-            else
-            {
-                DataAccess.Server.HarvestRepository.Insert(item);
-            }
-        }
+        var repository = new HarvestRepository(mode.Connections());
 
-        return rtnValue;
-        
+        // update existing records, insert new ones
+        return item.Id > 0 ? repository.Update(item) : repository.Insert(item);
     }
 
     public static bool DeleteRecord(ServiceMode mode, Harvest item)
     {
-        bool rtnValue = false;
-        
-        if (item.Id > 0)
-        {
-            if (mode == ServiceMode.Local)
-            {
-                HarvestRepository.Delete(item);
-            }
-            else
-            {
-                DataAccess.Server.HarvestRepository.Delete(item);
-            }
-        }
-        
-        return rtnValue;
+        if (item.Id <= 0) return false;
+
+        return new HarvestRepository(mode.Connections()).Delete(item);
     }
 }

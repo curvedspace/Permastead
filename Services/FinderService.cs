@@ -23,14 +23,7 @@ public class FinderService
             }
             
             //search ToDos
-            if (mode == ServiceMode.Local)
-            {
-                items.AddRange(DataAccess.Local.ToDoRepository.GetSearchResults(DataConnection.GetLocalDataSource(),  searchText));
-            }
-            else
-            {
-                items.AddRange(DataAccess.Server.ToDoRepository.GetSearchResults(DataConnection.GetServerConnectionString(),  searchText));
-            }
+            items.AddRange(new DataAccess.Repositories.ToDoRepository(mode.Connections()).GetSearchResults(searchText));
             
             //now plants
             if (mode == ServiceMode.Local)
@@ -53,24 +46,10 @@ public class FinderService
             }
             
             //now procedures
-            if (mode == ServiceMode.Local)
-            {
-                items.AddRange(DataAccess.Local.ProceduresRepository.GetSearchResults(DataConnection.GetLocalDataSource(),  searchText));
-            }
-            else
-            {
-                items.AddRange(DataAccess.Server.ProceduresRepository.GetSearchResults(DataConnection.GetServerConnectionString(),  searchText));
-            }
+            items.AddRange(new DataAccess.Repositories.ProceduresRepository(mode.Connections()).GetSearchResults(searchText));
             
             //now events
-            if (mode == ServiceMode.Local)
-            {
-                items.AddRange(DataAccess.Local.AnEventRepository.GetSearchResults(DataConnection.GetLocalDataSource(),  searchText));
-            }
-            else
-            {
-                items.AddRange(DataAccess.Server.AnEventRepository.GetSearchResults(DataConnection.GetServerConnectionString(),  searchText));
-            }
+            items.AddRange(new DataAccess.Repositories.AnEventRepository(mode.Connections()).GetSearchResults(searchText));
             
             //now people
             if (mode == ServiceMode.Local)

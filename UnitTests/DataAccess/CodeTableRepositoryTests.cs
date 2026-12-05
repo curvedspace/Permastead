@@ -20,10 +20,12 @@ public class CodeTableRepositoryTests : IDisposable
     [Fact] public void HarvestTypes_RoundTrip() => AssertRoundTrip(CodeTables.HarvestTypes(_db.Connections), canUpdate: true);
     [Fact] public void InventoryGroups_RoundTrip() => AssertRoundTrip(CodeTables.InventoryGroups(_db.Connections), canUpdate: true);
     [Fact] public void InventoryTypes_RoundTrip() => AssertRoundTrip(CodeTables.InventoryTypes(_db.Connections), canUpdate: true);
+    [Fact] public void MeasurementUnits_RoundTrip() => AssertRoundTrip(CodeTables.MeasurementUnits(_db.Connections), canUpdate: true);
     [Fact] public void PlantingStates_RoundTrip() => AssertRoundTrip(CodeTables.PlantingStates(_db.Connections), canUpdate: false);
     [Fact] public void PreservationStatuses_RoundTrip() => AssertRoundTrip(CodeTables.PreservationStatuses(_db.Connections), canUpdate: false);
     [Fact] public void PreservationTypes_RoundTrip() => AssertRoundTrip(CodeTables.PreservationTypes(_db.Connections), canUpdate: true);
     [Fact] public void Seasonalities_RoundTrip() => AssertRoundTrip(CodeTables.Seasonalities(_db.Connections), canUpdate: false);
+    [Fact] public void StarterTypes_RoundTrip() => AssertRoundTrip(CodeTables.StarterTypes(_db.Connections), canUpdate: false);
     [Fact] public void ToDoStatuses_RoundTrip() => AssertRoundTrip(CodeTables.ToDoStatuses(_db.Connections), canUpdate: false);
     [Fact] public void ToDoTypes_RoundTrip() => AssertRoundTrip(CodeTables.ToDoTypes(_db.Connections), canUpdate: false);
     [Fact] public void Vendors_RoundTrip() => AssertRoundTrip(CodeTables.Vendors(_db.Connections), canUpdate: true);

@@ -722,94 +722,94 @@ namespace DataAccess.Server
             #region Quotes
 
             var q = new Quote { Description = "Tend to your garden.", AuthorName = "Voltaire" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
 
             q = new Quote { Description = "They that dance must pay the piper.", AuthorName = "Scottish Proverb" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
 
             q = new Quote { Description = "You can solve all the world's problems in a garden.", AuthorName = "Geoff Lawton" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
 
             q = new Quote { Description = "Permaculture gives us a toolkit for moving from a culture of fear and scarcity to one of love and abundance.", AuthorName = "Toby Hemenway" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
 
             q = new Quote { Description = "Despite all of our accomplishments we owe our existence to a six-inch layer of topsoil and the fact that it rains.", AuthorName = "Felipe Nalpak" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
 
             q = new Quote { Description = "Permaculture is revolution disguised as gardening.", AuthorName = "Mike Feingold" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
 
             q = new Quote { Description = "Let your food be your medicine and your medicine be your food.", AuthorName = "Hippocrates" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
             
             q = new Quote { Description = "Information is the critical potential resource. It becomes a resource only when obtained and acted upon.", AuthorName = "Bill Mollison" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
             
             q = new Quote { Description = "Gardening adds years to your life and life to your years.", AuthorName = "Anonymous" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
             
             q = new Quote { Description = "Life begins the day you start a garden.", AuthorName = "Chinese Proverb" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
 
             q = new Quote { Description = "Garden as though you will live forever.", AuthorName = "William Kent" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
             
             q = new Quote { Description = "There are no gardening mistakes, only experiments.", AuthorName = "Janet Kilburn Phillips" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
             
             q = new Quote { Description = "A society grows great when old men plant trees whose shade they know they shall never sit in.", AuthorName = "Greek Proverb" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
             
             q = new Quote { Description = "The garden suggests there might be a place where we can meet nature halfway.", AuthorName = "Michael Pollan" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
             
             q = new Quote { Description = "Plant and your spouse plants with you; weed and you weed alone.", AuthorName = "Jean Jacques Rousseau" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
             
             q = new Quote { Description = "When the world wearies and society fails to satisfy, there is always the garden.", AuthorName = "Minnie Aumonier" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
             
             q = new Quote { Description = "A garden is always a series of losses set against a few triumphs, like life itself.", AuthorName = "May Sarton" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
             
             q = new Quote { Description = "Gardeners, I think, dream bigger dreams than emperors.", AuthorName = "Mary Cantwell" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
             
             q = new Quote { Description = "In the spring, at the end of the day, you should smell like dirt.", AuthorName = "Margaret Atwood" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
             
             q = new Quote { Description = "What is a weed? A plant whose virtues have never been discovered.", AuthorName = "Ralph Waldo Emerson" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
             
             q = new Quote { Description = "To dwell is to garden.", AuthorName = "Martin Heidegger" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
             
             q = new Quote { Description = "Use plants to bring life.", AuthorName = "Douglas Wilson" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
             
             q = new Quote { Description = "A lawn is nature under totalitarian rule.", AuthorName = "Michael Pollan" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
             
             q = new Quote { Description = "Use plants to bring life.", AuthorName = "Douglas Wilson" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
             
             q = new Quote { Description = "I need my friends, I need my house, I need my garden.", AuthorName = "Miranda Richardson" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
             
             q = new Quote { Description = "Debt is a form of slavery.", AuthorName = "Jack Spirko" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
             
             q = new Quote { Description = "We come from the earth, we return to the earth, and in between, we garden.", AuthorName = "Anonymous" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
             
             q = new Quote { Description = "When you are standing on the ground, you are really standing on the rooftop of another world.", AuthorName = "Dr. M. Jill Clapperton" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
             
             q = new Quote { Description = "To forget how to dig the earth and to tend the soil is to forget ourselves.", AuthorName = "Mohandas K. Gandhi" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
            
             q = new Quote { Description = "Buy land, they’re not making it anymore.", AuthorName = "Mark Twain" };
-            QuoteRepository.Insert(DataConnection.GetServerDataSource(), q);
+            new Repositories.QuoteRepository(Infrastructure.DbConnectionFactories.Server).Insert(q);
             
             #endregion
             

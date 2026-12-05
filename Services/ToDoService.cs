@@ -1,5 +1,5 @@
-﻿using DataAccess.Local;
-using DataAccess;
+﻿using DataAccess.Infrastructure;
+using DataAccess.Repositories;
 
 using Models;
 
@@ -9,145 +9,54 @@ namespace Services
     {
         public static List<ToDo> GetAllToDos(ServiceMode mode)
         {
-            var todos = new List<ToDo>();
-
-            if (mode == ServiceMode.Local)
-            {
-                todos = ToDoRepository.GetAllToDos(DataConnection.GetLocalDataSource());
-            }
-            else
-            {
-                todos = DataAccess.Server.ToDoRepository.GetAllToDos(DataConnection.GetServerConnectionString());
-            }
-
-            return todos;
+            return new ToDoRepository(mode.Connections()).GetAllToDos();
         }
-        
+
         public static ToDo GetToDoById(ServiceMode mode, long id)
         {
-            ToDo toDo = null;
-
-            if (mode == ServiceMode.Local)
-            {
-                toDo = ToDoRepository.GetToDoFromId(DataConnection.GetLocalDataSource(),id);
-            }
-            else
-            {
-                toDo = DataAccess.Server.ToDoRepository.GetToDoFromId(DataConnection.GetServerConnectionString(),id);
-            }
-
-            return toDo;
+            return new ToDoRepository(mode.Connections()).GetToDoFromId(id);
         }
-        
+
         public static List<ToDo> GetActiveTodos(ServiceMode mode)
         {
-            var todos = new List<ToDo>();
-
-            if (mode == ServiceMode.Local)
-            {
-                todos = ToDoRepository.GetActiveToDos(DataConnection.GetLocalDataSource());
-            }
-            else
-            {
-                todos = DataAccess.Server.ToDoRepository.GetActiveToDos(DataConnection.GetServerConnectionString());
-            }
-
-            return todos;
+            return new ToDoRepository(mode.Connections()).GetActiveToDos();
         }
 
         public static List<ToDo> GetUpcomingToDos(ServiceMode mode, long daysInAdvance)
         {
-            var todos = new List<ToDo>();
-
-            if (mode == ServiceMode.Local)
-            {
-                todos = ToDoRepository.GetUpcomingToDos(DataConnection.GetLocalDataSource(), daysInAdvance);
-            }
-            else
-            {
-                todos = DataAccess.Server.ToDoRepository.GetUpcomingToDos(DataConnection.GetServerConnectionString(), daysInAdvance);
-            }
-
-            return todos;
+            return new ToDoRepository(mode.Connections()).GetUpcomingToDos(daysInAdvance);
         }
-        
+
         public static List<ToDoType> GetAllToDoTypes(ServiceMode mode)
         {
-            return DataAccess.Infrastructure.CodeTables.ToDoTypes(mode.Connections()).GetAll();
+            return CodeTables.ToDoTypes(mode.Connections()).GetAll();
         }
 
         public static List<ToDoStatus> GetAllToDoStatuses(ServiceMode mode)
         {
-            return DataAccess.Infrastructure.CodeTables.ToDoStatuses(mode.Connections()).GetAll();
+            return CodeTables.ToDoStatuses(mode.Connections()).GetAll();
         }
 
         public static bool DoesToDoExist(ServiceMode mode, string? description)
         {
-            if (mode == ServiceMode.Local)
-            {
-                return ToDoRepository.DoesToDoExist(description);
-            }
-            else
-            {
-                return DataAccess.Server.ToDoRepository.DoesToDoExist(description);
-            }
-            
+            return new ToDoRepository(mode.Connections()).DoesToDoExist(description);
         }
 
         public static bool CommitRecord(ServiceMode mode, ToDo? todo)
         {
-            bool rtnValue = false;
-        
-            if (todo != null)
-            {
-                if (todo.Id > 0)
-                {
-                    if (mode == ServiceMode.Local)
-                    {
-                        rtnValue = ToDoRepository.Update(todo);
-                    }
-                    else
-                    {
-                        rtnValue = DataAccess.Server.ToDoRepository.Update(todo);
-                    }
-                }
-                else
-                {
-                    // insert new record
-                    if (mode == ServiceMode.Local)
-                    {
-                        rtnValue = ToDoRepository.Insert(todo);
-                    }
-                    else
-                    {
-                        rtnValue = DataAccess.Server.ToDoRepository.Insert(todo);
-                    }
-                }
-            }
+            if (todo == null) return false;
 
-            return rtnValue;
+            var repository = new ToDoRepository(mode.Connections());
+
+            // update existing records, insert new ones
+            return todo.Id > 0 ? repository.Update(todo) : repository.Insert(todo);
         }
 
         public static bool DeleteToDo(ServiceMode mode, ToDo? todo)
         {
-            bool rtnValue = false;
-        
-            if (todo != null)
-            {
-                if (todo.Id > 0)
-                {
-                    if (mode == ServiceMode.Local)
-                    {
-                        rtnValue = ToDoRepository.Delete(todo);
-                    }
-                    else
-                    {
-                        rtnValue = DataAccess.Server.ToDoRepository.Delete(todo);
-                    }
-                }
-            }
+            if (todo == null || todo.Id <= 0) return false;
 
-            return rtnValue;
+            return new ToDoRepository(mode.Connections()).Delete(todo);
         }
     }
 }

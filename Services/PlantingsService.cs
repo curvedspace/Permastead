@@ -72,50 +72,25 @@ public static class PlantingsService
     
     public static List<GardenBed> GetGardenBeds(ServiceMode mode)
     {
-        var beds = new List<GardenBed>();
+        return new DataAccess.Repositories.GardenBedRepository(mode.Connections()).GetAll();
+    }
 
-        if (mode == ServiceMode.Local)
-        {
-            beds = GardenBedRepository.GetAll(DataConnection.GetLocalDataSource());
-        }
-        else
-        {
-            beds = DataAccess.Server.GardenBedRepository.GetAll(DataConnection.GetServerConnectionString());
-        }
+    public static bool CommitGardenBed(ServiceMode mode, GardenBed bed)
+    {
+        var repository = new DataAccess.Repositories.GardenBedRepository(mode.Connections());
 
-        return beds;
+        // update existing records, insert new ones
+        return bed.Id > 0 ? repository.Update(bed) : repository.Insert(bed);
     }
     
     public static GardenBed GetGardenBedFromId(ServiceMode mode, long id) 
     {
-        var gardenBed = new GardenBed();
-
-        if (mode == ServiceMode.Local)
-        {
-            gardenBed = GardenBedRepository.GetFromId(DataConnection.GetLocalDataSource(), id);
-        }
-        else
-        {
-            gardenBed = DataAccess.Server.GardenBedRepository.GetFromId(DataConnection.GetServerConnectionString(), id);
-        }
-
-        return gardenBed;
+        return new DataAccess.Repositories.GardenBedRepository(mode.Connections()).GetFromId(id);
     }
     
     public static List<GardenBedType> GetGardenBedTypes(ServiceMode mode)
     {
-        var bedTypes = new List<GardenBedType>();
-
-        if (mode == ServiceMode.Local)
-        {
-            bedTypes = GardenBedTypeRepository.GetAll(DataConnection.GetLocalDataSource());
-        }
-        else
-        {
-            bedTypes = DataAccess.Server.GardenBedTypeRepository.GetAll(DataConnection.GetServerConnectionString());
-        }
-
-        return bedTypes;
+        return new DataAccess.Repositories.GardenBedTypeRepository(mode.Connections()).GetAll();
     }
     
     public static List<PlantingState> GetPlantingStates(ServiceMode mode)
@@ -125,18 +100,7 @@ public static class PlantingsService
     
     public static List<StarterType> GetStarterTypes(ServiceMode mode)
     {
-        var types = new List<StarterType>();
-
-        if (mode == ServiceMode.Local)
-        {
-            types = StarterTypeRepository.GetAll(DataConnection.GetLocalDataSource());
-        }
-        else
-        {
-            types = DataAccess.Server.StarterTypeRepository.GetAll(DataConnection.GetServerConnectionString());
-        }
-
-        return types;
+        return DataAccess.Infrastructure.CodeTables.StarterTypes(mode.Connections()).GetAll();
     }
     
     public static List<Seasonality> GetSeasonalities(ServiceMode mode)
@@ -346,7 +310,7 @@ public static class PlantingsService
                             harvestToDo.ToDoType = todoType;
                         }
                         
-                        ToDoRepository.Insert(harvestToDo);
+                        new DataAccess.Repositories.ToDoRepository(mode.Connections()).Insert(harvestToDo);
                     }
                 }
                 else
@@ -371,7 +335,7 @@ public static class PlantingsService
                             harvestToDo.ToDoType = todoType;
                         }
                         
-                        DataAccess.Server.ToDoRepository.Insert(harvestToDo);
+                        new DataAccess.Repositories.ToDoRepository(mode.Connections()).Insert(harvestToDo);
                     }
                 }
             }

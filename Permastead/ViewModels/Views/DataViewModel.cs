@@ -3,8 +3,6 @@ using System.Data;
 using Avalonia.Collections;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using DataAccess;
-using DataAccess.Server;
 using Services;
 
 namespace Permastead.ViewModels.Views;
@@ -24,7 +22,7 @@ public partial class DataViewModel : ViewModelBase
     [RelayCommand]
     private void RefreshData()
     {
-        DataTable = QuoteRepository.GetAll(DataConnection.GetServerConnectionString());
+        DataTable = QuoteService.GetAllQuotes(AppSession.ServiceMode);
         Items = new DataGridCollectionView(DataTable.DefaultView);
     }
 

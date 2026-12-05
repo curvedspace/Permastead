@@ -1,5 +1,4 @@
-using DataAccess;
-using DataAccess.Local;
+using DataAccess.Repositories;
 using Models;
 
 namespace Services;
@@ -8,67 +7,20 @@ public class EventsService
 {
     public static List<AnEvent> GetAllEvents(ServiceMode mode)
     {
-        var myEvents = new List<AnEvent>();
-
-        if (mode == ServiceMode.Local)
-        {
-            myEvents = AnEventRepository.GetAll(DataConnection.GetLocalDataSource());
-        }
-        else
-        {
-            myEvents = DataAccess.Server.AnEventRepository.GetAll(DataConnection.GetServerConnectionString());
-        }
-
-        return myEvents;
+        return new AnEventRepository(mode.Connections()).GetAll();
     }
-        
+
     public static List<AnEventType> GetAllEventTypes(ServiceMode mode)
     {
-        var eventTypes = new List<AnEventType>();
-
-        if (mode == ServiceMode.Local)
-        {
-            eventTypes = AnEventTypeRepository.GetAll(DataConnection.GetLocalDataSource());
-        }
-        else
-        {
-            eventTypes = DataAccess.Server.AnEventTypeRepository.GetAll(DataConnection.GetServerConnectionString());
-        }
-
-        return eventTypes;
+        return new AnEventTypeRepository(mode.Connections()).GetAll();
     }
 
     public static bool CommitRecord(ServiceMode mode, AnEvent currentItem)
     {
-        bool rtnValue = false;
-        
-        if (currentItem.Id > 0)
-        {
-            if (mode == ServiceMode.Local)
-            {
-                AnEventRepository.Update(currentItem);
-            }
-            else
-            {
-                DataAccess.Server.AnEventRepository.Update(currentItem);
-            }
-            
-        }
-        else
-        {
-            // insert new record
-            if (mode == ServiceMode.Local)
-            {
-                AnEventRepository.Insert(currentItem);
-            }
-            else
-            {
-                DataAccess.Server.AnEventRepository.Insert(currentItem);
-            }
-            
-        }
-        
-        return rtnValue;
+        var repository = new AnEventRepository(mode.Connections());
+
+        // update existing records, insert new ones
+        return currentItem.Id > 0 ? repository.Update(currentItem) : repository.Insert(currentItem);
     }
     
     public static List<AnEvent> GetNextBirthdays(ServiceMode mode)
@@ -127,23 +79,8 @@ public class EventsService
     
     public static bool DeleteEvent(ServiceMode mode, AnEvent currentItem)
     {
-        bool rtnValue = false;
-        
-        if (currentItem != null)
-        {
-            if (currentItem.Id > 0)
-            {
-                if (mode == ServiceMode.Local)
-                {
-                    rtnValue = AnEventRepository.Delete(currentItem);
-                }
-                else
-                {
-                    rtnValue = DataAccess.Server.AnEventRepository.Delete(currentItem);
-                }
-            }
-        }
+        if (currentItem == null || currentItem.Id <= 0) return false;
 
-        return rtnValue;
+        return new AnEventRepository(mode.Connections()).Delete(currentItem);
     }
 }

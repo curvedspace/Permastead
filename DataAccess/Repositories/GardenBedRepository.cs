@@ -2,20 +2,23 @@ using Dapper;
 
 using Models;
 
-using Microsoft.Data.Sqlite;
+using DataAccess.Infrastructure;
 using System.Data;
-using Npgsql;
 
 
-namespace DataAccess.Server;
+namespace DataAccess.Repositories;
 
 public class GardenBedRepository
 {
-    public static List<GardenBed> GetAll(string conn)
+    private readonly IDbConnectionFactory _db;
+
+    public GardenBedRepository(IDbConnectionFactory db) => _db = db;
+
+    public List<GardenBed> GetAll()
     {
         try
         {
-            using (IDbConnection db = new NpgsqlConnection(conn))
+            using (IDbConnection db = _db.CreateConnection())
             {
                 string sqlQuery = "SELECT * FROM GardenBed ORDER BY Description;";
 
@@ -28,7 +31,7 @@ public class GardenBedRepository
         }
     }
     
-    public static GardenBed GetFromId(string conn, long id)
+    public GardenBed GetFromId(long id)
     {
         GardenBed bed = new GardenBed();
         
@@ -38,14 +41,14 @@ public class GardenBedRepository
                          "CreationDate, StartDate, EndDate, AuthorId FROM GardenBed WHERE Id = @Id;";
             
             
-            using (IDbConnection connection = new NpgsqlConnection(conn))
+            using (IDbConnection connection = _db.CreateConnection())
             {
                 connection.Open();
 
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = sql;
-                    command.Parameters.Add(new NpgsqlParameter("@Id", id));
+                    command.AddParameter("@Id", id);
                 
                     var dr = command.ExecuteReader();
 
@@ -78,11 +81,11 @@ public class GardenBedRepository
         }
     }
     
-    public static bool Insert(GardenBed gb)
+    public bool Insert(GardenBed gb)
     {
         try
         {
-            using (IDbConnection db = new NpgsqlConnection(DataConnection.GetServerConnectionString()))
+            using (IDbConnection db = _db.CreateConnection())
             {
                 string sqlQuery = "INSERT INTO GardenBed (Code, Description, LocationId, PermacultureZone, GardenBedTypeId, AuthorId, CreationDate, StartDate, EndDate) " +
                                   "VALUES(@Code, @Description, @LocationId, @PermacultureZone, @GardenBedTypeId, @AuthorId, CURRENT_DATE, @StartDate, @EndDate);";
@@ -96,11 +99,11 @@ public class GardenBedRepository
         }
     }
     
-    public static bool Update(GardenBed gb)
+    public bool Update(GardenBed gb)
     {
         try
         {
-            using (IDbConnection db = new NpgsqlConnection(DataConnection.GetServerConnectionString()))
+            using (IDbConnection db = _db.CreateConnection())
             {
                 string sqlQuery = "UPDATE GardenBed SET Code = @Code, Description = @Description, StartDate = @StartDate, EndDate = @EndDate, " +
                                   "PermacultureZone = @PermacultureZone, LocationId = @LocationId, GardenBedTypeId = @GardenBedTypeId, AuthorId = @AuthorId " + 
