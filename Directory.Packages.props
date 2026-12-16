@@ -24,7 +24,7 @@
     <PackageVersion Include="Material.Icons.Avalonia" Version="3.0.2" />
     <PackageVersion Include="NodifyM.Avalonia" Version="12.0.0" />
     <PackageVersion Include="ProDataGrid" Version="12.2.0.1" />
-    <PackageVersion Include="Semi.Avalonia" Version="12.1.0.2" />
+    <PackageVersion Include="Semi.Avalonia" Version="12.2.0" />
     <PackageVersion Include="Semi.Avalonia.ProDataGrid" Version="12.0.0.1" />
     <PackageVersion Include="SixLabors.ImageSharp" Version="4.1.4" />
     <PackageVersion Include="TreeDataGrid" Version="12.2.0" />
