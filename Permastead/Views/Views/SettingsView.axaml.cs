@@ -11,7 +11,6 @@ using Avalonia.Platform.Storage;
 using Permastead.ViewModels.Views;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Processing;
-using SixLabors.ImageSharp.Processing.Processors.Transforms;
 using Ursa.Controls;
 using Image = SixLabors.ImageSharp.Image;
 
@@ -47,43 +46,39 @@ public partial class SettingsView : UserControl
 
     private async void Location_Button_OnClick(object? sender, RoutedEventArgs e)
     {
-        var vm = DataContext as SettingsViewModel;
-        
+        if (DataContext is not SettingsViewModel vm) return;
+
         try
         {
-            
-            // Get top level from the current control. Alternatively, you can use Window reference instead.
             var topLevel = TopLevel.GetTopLevel(this);
+            if (topLevel is null) return;
 
-            // Start async operation to open the dialog.
             var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
             {
                 Title = "Open Permastead Database File",
                 AllowMultiple = false
-                
             });
 
-            if (files.Count >= 1)
+            if (files.Count == 0) return;
+
+            // TryGetLocalPath gives a real file-system path. Path.AbsolutePath is a URI path: it
+            // percent-encodes spaces and starts with "/C:/" on Windows, so the file looks missing.
+            var databaseFile = files[0].TryGetLocalPath();
+
+            if (databaseFile is not null && File.Exists(databaseFile))
             {
-                //set the database file to the selected file
-                vm.DatabaseLocation = files[0].Path.AbsolutePath;
-                
-                //try to access the path
-                var fi = new FileInfo(vm.DatabaseLocation);
-                
-                if (!fi.Exists)
-                {
-                    vm.DatabaseLocation = Services.SettingsService.GetLocalDatabaseSource();
-                }
+                vm.DatabaseLocation = databaseFile;
+            }
+            else
+            {
+                Serilog.Log.Warning("Selected database is not a local file: {Uri}", files[0].Path);
+                vm.DatabaseLocation = Services.SettingsService.GetLocalDatabaseSource();
             }
         }
         catch (Exception ex)
         {
+            Serilog.Log.Error(ex, "Unable to select the database file");
             vm.DatabaseLocation = Services.SettingsService.GetLocalDatabaseSource();
-        }
-        finally
-        {
-            
         }
     }
 
@@ -91,86 +86,44 @@ public partial class SettingsView : UserControl
     {
         try
         {
-            // Get top level from the current control. Alternatively, you can use Window reference instead.
             var topLevel = TopLevel.GetTopLevel(this);
+            if (topLevel is null || DataContext is not SettingsViewModel vm) return;
 
-            // Start async operation to open the dialog.
-            var files = await topLevel!.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
             {
                 Title = "Open Property Image File",
                 SuggestedFileName = "*.jpg",
                 AllowMultiple = false
             });
 
-            if (files.Count >= 1)
+            if (files.Count == 0) return;
+
+            // See Location_Button_OnClick: Path.AbsolutePath is not a usable file path.
+            var sourceFile = files[0].TryGetLocalPath();
+            if (sourceFile is null || !File.Exists(sourceFile))
             {
-                var isWindows = System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
-                var vm = (SettingsViewModel)DataContext;
-
-                var image = Image.Load(files[0].Path.AbsolutePath);
-                if (isWindows)
-                {
-                    image.Mutate(x => x.Resize(1024, 1024)); 
-                }
-                else
-                {
-                    image.Mutate(x => x.Resize(1024, 1024)); 
-                }
-
-                float angle = 0;
-                if (isWindows) angle = 0; //rotate on Windows but not Linux
-
-                var rp = new RotateProcessor(angle, image.Size);
-
-                image.Mutate(x => x.ApplyProcessor(rp));
-
-                //save the file into the config area
-                FileInfo fi = new FileInfo(files[0].Path.AbsolutePath);
-
-                var newLocation = "";
-
-                if (fi.Exists)
-                {
-                    var userFolder = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-
-                    if (isWindows)
-                    {
-                        newLocation = userFolder + @"\.config\permastead\images\properties\" + vm.HomesteadName + ".png";
-                        //fi.CopyTo(newLocation);
-                        image.SaveAsPng(newLocation);
-                    }
-                    else
-                    {
-                        newLocation = userFolder + @"/.config/permastead/images/properties/" + vm.HomesteadName + ".png";
-                        //fi.CopyTo(newLocation);
-                        image.SaveAsPng(newLocation);
-                    }
-
-                }
-
-                // Open reading stream from the first file.
-                FileInfo nfi = new FileInfo(newLocation);
-
-                if (nfi.Exists)
-                {
-
-                    using var stream = nfi.OpenRead();
-                    {
-                        Bitmap pic = new Bitmap(stream);
-
-                        if (pic != null)
-                        {
-                            vm.PropertyPicture = pic;
-                            vm.ToastManager?.Show(new Toast("Image has been added for " + vm.HomesteadName +
-                                                            "."));
-                        }
-                    }
-                }
+                Serilog.Log.Warning("Selected property image is not a local file: {Uri}", files[0].Path);
+                return;
             }
+
+            using var image = Image.Load(sourceFile);
+            image.Mutate(x => x.Resize(1024, 1024));
+
+            // save the file into the config area; the folder may not exist yet on a fresh install
+            Directory.CreateDirectory(DataAccess.AppPaths.PropertyImagesFolder);
+            var newLocation = DataAccess.AppPaths.GetPropertyImageFile(vm.HomesteadName);
+            await image.SaveAsPngAsync(newLocation);
+
+            await using (var stream = File.OpenRead(newLocation))
+            {
+                vm.PropertyPicture = new Bitmap(stream);
+            }
+
+            vm.ToastManager?.Show(new Toast("Image has been added for " + vm.HomesteadName + "."));
         }
         catch (Exception exception)
         {
-            Serilog.Log.Error(exception, "Unexpected error");
+            Serilog.Log.Error(exception, "Unable to add the property image");
         }
     }
 

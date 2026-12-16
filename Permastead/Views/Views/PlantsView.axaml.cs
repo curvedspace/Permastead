@@ -19,8 +19,6 @@ using Permastead.ViewModels.Views;
 using Permastead.Views.Dialogs;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Processing;
-using SixLabors.ImageSharp.Processing.Processors;
-using SixLabors.ImageSharp.Processing.Processors.Transforms;
 using Ursa.Controls;
 using Image = SixLabors.ImageSharp.Image;
 
@@ -183,91 +181,48 @@ public partial class PlantsView : UserControl
     {
         try
         {
-            // Get top level from the current control. Alternatively, you can use Window reference instead.
             var topLevel = TopLevel.GetTopLevel(this);
+            if (topLevel is null || DataContext is not PlantsViewModel vm) return;
 
-            // Start async operation to open the dialog.
-            var files = await topLevel!.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
             {
                 Title = "Open Image File",
                 SuggestedFileName = "*.jpg",
                 AllowMultiple = false
             });
 
-            if (files.Count >= 1)
+            if (files.Count == 0) return;
+
+            // TryGetLocalPath gives a real file-system path. Path.AbsolutePath is a URI path: it
+            // percent-encodes spaces and starts with "/C:/" on Windows, so the file can't be opened.
+            var sourceFile = files[0].TryGetLocalPath();
+            if (sourceFile is null || !File.Exists(sourceFile))
             {
-                var isWindows = System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
-                var vm = (PlantsViewModel)DataContext;
-                
-                var image = Image.Load(files[0].Path.AbsolutePath);
-                if (isWindows)
-                {
-                    image.Mutate(x => x.Resize(400, 300));  //for windows, use 4x3 instead
-                }
-                else
-                {
-                    image.Mutate(x => x.Resize(300, 400));  //for windows, use 4x3 instead
-                }
-
-                float angle = 0;
-                if (isWindows) angle = 0; //rotate on Windows but not Linux
-                
-                var rp = new RotateProcessor(angle, image.Size);
-
-                image.Mutate(x => x.ApplyProcessor(rp));
-
-                //save the file into the config area
-                FileInfo fi = new FileInfo(files[0].Path.AbsolutePath);
-
-                var newLocation = "";
-                    
-                if (fi.Exists)
-                {
-                    var userFolder = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-                    
-                    if (isWindows)
-                    {
-                        newLocation = userFolder + @"\.config\permastead\images\plants\" + vm.CurrentPlant.Id + ".png";
-                        FileUtils.DirectoryExists(userFolder + @"\.config\permastead\images", true);
-                        FileUtils.DirectoryExists(userFolder + @"\.config\permastead\images\plants", true);
-                        image.SaveAsPng(newLocation);
-                    }
-                    else
-                    {
-                        newLocation = userFolder + @"/.config/permastead/images/plants/" + vm.CurrentPlant.Id + ".png";
-                        FileUtils.DirectoryExists(userFolder + @"/.config/permastead/images", true);
-                        FileUtils.DirectoryExists(userFolder + @"/.config/permastead/images/plants", true);
-                        image.SaveAsPng(newLocation);
-                    }
-
-                }
-                
-                // Open reading stream from the first file.
-                FileInfo nfi = new FileInfo(newLocation);
-
-                if (nfi.Exists)
-                {
-                    
-                    using var stream = nfi.OpenRead();
-                    {
-                        Bitmap pic = new Bitmap(stream);
-                            
-                        if (pic != null)
-                        {
-                            vm.Picture = pic;
-                            vm.ToastManager?.Show(new Toast("Image has been added for " + vm.CurrentPlant.Description + "."));
-                        }
-                    }
-                    
-                    vm.CheckImageCoverage();
-                }
+                Serilog.Log.Warning("Selected plant image is not a local file: {Uri}", files[0].Path);
+                return;
             }
+
+            using var image = Image.Load(sourceFile);
+            var isWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
+            image.Mutate(x => x.Resize(isWindows ? 400 : 300, isWindows ? 300 : 400)); // 4x3 on Windows, 3x4 elsewhere
+
+            // save the file into the config area
+            Directory.CreateDirectory(DataAccess.AppPaths.PlantImagesFolder);
+            var newLocation = DataAccess.AppPaths.GetPlantImageFile(vm.CurrentPlant.Id);
+            await image.SaveAsPngAsync(newLocation);
+
+            await using (var stream = File.OpenRead(newLocation))
+            {
+                vm.Picture = new Bitmap(stream);
+            }
+
+            vm.ToastManager?.Show(new Toast("Image has been added for " + vm.CurrentPlant.Description + "."));
+            vm.CheckImageCoverage();
         }
         catch (Exception exception)
         {
-            Serilog.Log.Error(exception, "Unexpected error");
+            Serilog.Log.Error(exception, "Unable to add the plant image");
         }
-        
     }
 
     private void MenuItemRemoveImage_OnClick(object? sender, RoutedEventArgs e)
