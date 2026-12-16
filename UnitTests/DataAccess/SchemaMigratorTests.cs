@@ -9,7 +9,8 @@ namespace UnitTests.DataAccess;
 
 public class SchemaMigratorTests : IDisposable
 {
-    private readonly TempSqliteDatabase _db = new();
+    // These tests drive the migrator themselves, so start from the unversioned baseline schema.
+    private readonly TempSqliteDatabase _db = new(migrate: false);
 
     private static readonly SchemaMigration AddNotes =
         new(2, "Add Vendor.Notes", "ALTER TABLE Vendor ADD COLUMN Notes TEXT;");

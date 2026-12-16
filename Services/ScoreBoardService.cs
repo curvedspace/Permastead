@@ -317,74 +317,21 @@ public static class ScoreBoardService
 
     public static List<string> CheckForNewToDos(ServiceMode mode)
     {
-        var newList = new List<string>();
-        var events = EventsService.GetAllEvents(mode);
-        
-        //loop through events, see if
-        //1) we need to trigger a new action and
-        //2) see if we need to post any warnings for upcoming dates
-        foreach (var e in events)
+        // 1) events that trigger actions: create a TODO for any that doesn't have one yet.
+        //    Later TODOs are created when the current one is resolved (see ToDoService.CommitRecord).
+        var newList = new RecurringToDoScheduler(mode.Connections()).CreateDueToDos();
+
+        // 2) post informational warnings for the other upcoming events
+        foreach (var e in EventsService.GetAllEvents(mode).Where(x => !x.ToDoTrigger))
         {
-            
-            if (e.NextDate >= DateTime.Today && e.LastTriggerDate <= DateTime.Today)
+            if (e.NextDate >= DateTime.Today && e.LastTriggerDate <= DateTime.Today
+                && e.NextDate.Date.AddDays(e.WarningDays * -1) < DateTime.Now)
             {
-                //we have a possible action trigger
-                if (e.NextDate.Date.AddDays(e.WarningDays * -1) < DateTime.Now)
-                {
-                    if (e.ToDoTrigger)
-                    {
-                        //check for an action in the db, create one if it is not found
-                        if (!ToDoService.DoesToDoExist(mode, e.Description))
-                        {
-                            var t = new ToDo();
+                newList.Add("Informational: " + e.Description + " (" + e.NextDate.ToShortDateString() + ")");
 
-                            // check for an assignee / assigner from the event. Use default if none found
-                            if (e.AssigneeId == 0)
-                            {
-                                t.Assignee = new Person(1);
-                            }
-                            else
-                            {
-                                t.Assignee = e.Assignee;
-                            }
-                            
-                            if (e.AssignerId == 0)
-                            {
-                                t.Assigner = new Person(1);
-                            }
-                            else
-                            {
-                                t.Assigner = e.Assigner;
-                            }
-                            
-                            t.Description = e.Description;
-                            t.CreationDate = DateTime.Now;
-                            t.DueDate = e.NextDate.AddDays(e.WarningDays);
-                            t.StartDate = DateTime.Today;
-                            t.ToDoStatus.Id = 1;
-                            t.ToDoType.Id = 1;
-
-                            var rtn = ToDoService.CommitRecord(mode, t); //ToDoRepository.Insert(todo: t);
-                            
-                            newList.Add("Action: " + t.Description + " (" + e.NextDate.ToShortDateString() + ")");
-                            
-                            e.LastTriggerDate = DateTime.Today;
-                            // update the event so we know it was triggered
-                            EventsService.CommitRecord(mode, e);
-                            //AnEventRepository.Update(e);
-                            
-                        }
-                    }
-                    else
-                    {
-                        //just post as a warning for dashboard?
-                        newList.Add("Informational: " + e.Description + " (" + e.NextDate.ToShortDateString() + ")");
-                        
-                        e.LastTriggerDate = DateTime.Today;
-                        // update the event so we know it was triggered
-                        EventsService.CommitRecord(mode, e);
-                    }
-                }
+                e.LastTriggerDate = DateTime.Today;
+                // update the event so we know it was triggered
+                EventsService.CommitRecord(mode, e);
             }
         }
         

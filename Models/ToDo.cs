@@ -66,6 +66,15 @@ public class ToDo
     
     public DateTime LastUpdatedDate { get; set; }
 
+    /// <summary>
+    /// The recurring event that generated this TODO, or null for a TODO entered by hand.
+    /// When a linked TODO is resolved, the next one for the event is created.
+    /// </summary>
+    public long? EventId { get; set; }
+
+    /// <summary>True once the TODO is completed or abandoned; it then no longer needs doing.</summary>
+    public bool IsResolved => ToDoStatus.Description is "Complete" or "Abandoned";
+
     public ToDo()
     {
         this.ToDoStatus = new ToDoStatus();

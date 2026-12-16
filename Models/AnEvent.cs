@@ -97,6 +97,22 @@ public class AnEvent
         }
     }
 
+    /// <summary>
+    /// The occurrence that follows <paramref name="occurrence"/> for this event's frequency,
+    /// or null when the event does not repeat (a one-time event or an unknown frequency).
+    /// </summary>
+    public DateTime? NextOccurrenceAfter(DateTime occurrence)
+    {
+        return Frequency.Code switch
+        {
+            "Y" => occurrence.Date.AddYears(1),
+            "M" => occurrence.Date.AddMonths(1),
+            "W" => occurrence.Date.AddDays(7),
+            "D" => occurrence.Date.AddDays(1),
+            _ => null
+        };
+    }
+
     public long EventLength => (this.EventEndDate - this.EventStartDate).Days;
 
     public long DaysUntilNext => (this.NextDate - DateTime.Today).Days;

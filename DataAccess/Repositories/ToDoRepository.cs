@@ -16,131 +16,33 @@ namespace DataAccess.Repositories
 
         public ToDoRepository(IDbConnectionFactory db) => _db = db;
 
+        /// <summary>
+        /// The columns every ToDo query reads, in the order <see cref="ReadToDo"/> expects them,
+        /// joined to their type, status, assigner and assignee. Callers append "AND ..." conditions.
+        /// </summary>
+        private const string SelectToDos =
+            "SELECT td.Id, td.Description, td.CreationDate, td.StartDate, td.DueDate, td.PercentDone, " +
+            "tdt.Id, tdt.Description, tds.Id, tds.Description,  " +
+            "p1.Id, p1.FirstName, p1.LastName, " +
+            "p2.Id Id2, p2.FirstName fn, p2.LastName ln, td.LastUpdatedDate, td.EventId " +
+            "FROM ToDo td, ToDoType tdt, ToDoStatus tds, Person p1, Person p2 " +
+            "WHERE td.ToDoTypeId = tdt.Id " +
+            "AND td.ToDoStatusId = tds.Id " +
+            "AND td.AssignerId = p1.Id " +
+            "AND td.AssigneeId = p2.Id ";
+
+        /// <summary>A ToDo is open until it is resolved: completed or abandoned.</summary>
+        private const string IsOpen = "tds.Description NOT IN ('Complete','Abandoned') ";
+
         public List<ToDo> GetAllToDos()
         {
-            var myTodos = new List<ToDo>();
-            ToDo todo;
-
-            var sql = "SELECT td.Id, td.Description, td.CreationDate, td.StartDate, td.DueDate, td.PercentDone, " +
-                "tdt.Id, tdt.Description, tds.Id, tds.Description,  " +
-                "p1.Id, p1.FirstName, p1.LastName, " +
-                "p2.Id Id2, p2.FirstName fn, p2.LastName ln, td.LastUpdatedDate " +
-                "FROM ToDo td, ToDoType tdt, ToDoStatus tds, Person p1, Person p2 " +
-                "WHERE td.ToDoTypeId = tdt.Id " +
-                "AND td.ToDoStatusId = tds.Id " +
-                "AND td.AssignerId = p1.Id " +
-                "AND td.AssigneeId = p2.Id ORDER BY td.DueDate DESC";
-
-            using (IDbConnection connection = _db.CreateConnection())
-            {
-                connection.Open();
-
-                using (IDbCommand command = connection.CreateCommand())
-                {
-                    command.CommandText = sql;
-                    var dr = command.ExecuteReader();
-
-                    while (dr.Read())
-                    {
-                        todo = new ToDo();
-
-                        todo.Id = Convert.ToInt64(dr[0].ToString());
-                        todo.Description = dr[1].ToString();
-                        todo.CreationDate = Convert.ToDateTime(dr[2].ToString());
-                        todo.StartDate = Convert.ToDateTime(dr[3].ToString());
-                        todo.DueDate = DateTime.Parse(dr[4].ToString());
-                        todo.PercentDone = Convert.ToInt16(dr[5].ToString());
-
-                        todo.ToDoType = new ToDoType();
-                        todo.ToDoType.Id = Convert.ToInt64(dr[6].ToString());
-                        todo.ToDoType.Description = dr[7].ToString()!;
-
-                        todo.ToDoStatus = new ToDoStatus();
-                        todo.ToDoStatus.Id = Convert.ToInt64(dr[8].ToString());
-                        todo.ToDoStatus.Description = dr[9].ToString()!;
-
-                        todo.Assigner = new Person();
-                        todo.Assigner.Id = Convert.ToInt64(dr[10].ToString());
-                        todo.Assigner.FirstName = dr[11].ToString();
-                        todo.Assigner.LastName = dr[12].ToString();
-
-                        todo.Assignee = new Person();
-                        todo.Assignee.Id = Convert.ToInt64(dr[13].ToString());
-                        todo.Assignee.FirstName = dr[14].ToString();
-                        todo.Assignee.LastName = dr[15].ToString();
-                        
-                        todo.LastUpdatedDate = Convert.ToDateTime(dr[16].ToString());
-
-                        myTodos.Add(todo);
-                    }
-                }
-
-                return myTodos;
-            }
+            return Query(SelectToDos + "ORDER BY td.DueDate DESC");
         }
-        
+
         public ToDo GetToDoFromId(long id)
         {
-            ToDo todo= null;
-
-            var sql = "SELECT td.Id, td.Description, td.CreationDate, td.StartDate, td.DueDate, td.PercentDone, " +
-                "tdt.Id, tdt.Description, tds.Id, tds.Description,  " +
-                "p1.Id, p1.FirstName, p1.LastName, " +
-                "p2.Id Id2, p2.FirstName fn, p2.LastName ln, td.LastUpdatedDate " +
-                "FROM ToDo td, ToDoType tdt, ToDoStatus tds, Person p1, Person p2 " +
-                "WHERE td.ToDoTypeId = tdt.Id " +
-                "AND td.ToDoStatusId = tds.Id " +
-                "AND td.AssignerId = p1.Id " +
-                "AND td.Id = @id " +
-                "AND td.AssigneeId = p2.Id ORDER BY td.DueDate DESC";
-
-            using (IDbConnection connection = _db.CreateConnection())
-            {
-                connection.Open();
-
-                using (IDbCommand command = connection.CreateCommand())
-                {
-                    command.CommandText = sql;
-                    command.AddParameter("@id", id);
-                    
-                    var dr = command.ExecuteReader();
-
-                    while (dr.Read())
-                    {
-                        todo = new ToDo();
-
-                        todo.Id = Convert.ToInt64(dr[0].ToString());
-                        todo.Description = dr[1].ToString();
-                        todo.CreationDate = Convert.ToDateTime(dr[2].ToString());
-                        todo.StartDate = Convert.ToDateTime(dr[3].ToString());
-                        todo.DueDate = DateTime.Parse(dr[4].ToString());
-                        todo.PercentDone = Convert.ToInt16(dr[5].ToString());
-
-                        todo.ToDoType = new ToDoType();
-                        todo.ToDoType.Id = Convert.ToInt64(dr[6].ToString());
-                        todo.ToDoType.Description = dr[7].ToString()!;
-
-                        todo.ToDoStatus = new ToDoStatus();
-                        todo.ToDoStatus.Id = Convert.ToInt64(dr[8].ToString());
-                        todo.ToDoStatus.Description = dr[9].ToString()!;
-
-                        todo.Assigner = new Person();
-                        todo.Assigner.Id = Convert.ToInt64(dr[10].ToString());
-                        todo.Assigner.FirstName = dr[11].ToString();
-                        todo.Assigner.LastName = dr[12].ToString();
-
-                        todo.Assignee = new Person();
-                        todo.Assignee.Id = Convert.ToInt64(dr[13].ToString());
-                        todo.Assignee.FirstName = dr[14].ToString();
-                        todo.Assignee.LastName = dr[15].ToString();
-                        
-                        todo.LastUpdatedDate = Convert.ToDateTime(dr[16].ToString());
-                        
-                    }
-                }
-
-                return todo;
-            }
+            return Query(SelectToDos + "AND td.Id = @id ORDER BY td.DueDate DESC",
+                command => command.AddParameter("@id", id)).LastOrDefault()!;
         }
 
         public List<SearchResult> GetSearchResults(string searchText)
@@ -166,7 +68,7 @@ namespace DataAccess.Repositories
                 {
                     command.CommandText = sql;
                     command.AddParameter("@pattern", DbCommandExtensions.ContainsPattern(searchText));
-                    var dr = command.ExecuteReader();
+                    using var dr = command.ExecuteReader();
 
                     while (dr.Read())
                     {
@@ -178,7 +80,7 @@ namespace DataAccess.Repositories
                         result.SubType = dr[7].ToString()!;
                         result.FieldName = "Description";
                         result.SearchText = TextUtils.GetSubstring(dr[1].ToString()!,0,DataConnection.SearchTextLength, true);
-                        
+
                         results.Add(result);
                     }
                 }
@@ -186,141 +88,57 @@ namespace DataAccess.Repositories
                 return results;
             }
         }
-        
+
         public List<ToDo> GetActiveToDos()
         {
-            var myTodos = new List<ToDo>();
-            ToDo todo;
-
-            var sql = "SELECT td.Id, td.Description, td.CreationDate, td.StartDate, td.DueDate, td.PercentDone, " +
-                "tdt.Id, tdt.Description, tds.Id, tds.Description,  " +
-                "p1.Id, p1.FirstName, p1.LastName, " +
-                "p2.Id Id2, p2.FirstName fn, p2.LastName ln, td.LastUpdatedDate " +
-                "FROM ToDo td, ToDoType tdt, ToDoStatus tds, Person p1, Person p2 " +
-                "WHERE td.ToDoTypeId = tdt.Id " +
-                "AND td.ToDoStatusId = tds.Id " +
-                "AND td.AssignerId = p1.Id " +
-                "AND tds.Description NOT IN ('Complete','Abandoned') " +
-                "AND td.AssigneeId = p2.Id ORDER BY td.DueDate ASC";
-
-            using (IDbConnection connection = _db.CreateConnection())
-            {
-                connection.Open();
-
-                using (IDbCommand command = connection.CreateCommand())
-                {
-                    command.CommandText = sql;
-                    var dr = command.ExecuteReader();
-
-                    while (dr.Read())
-                    {
-                        todo = new ToDo();
-
-                        todo.Id = Convert.ToInt64(dr[0].ToString());
-                        todo.Description = dr[1].ToString();
-                        todo.CreationDate = Convert.ToDateTime(dr[2].ToString());
-                        todo.StartDate = Convert.ToDateTime(dr[3].ToString());
-                        todo.DueDate = DateTime.Parse(dr[4].ToString());
-                        todo.PercentDone = Convert.ToInt16(dr[5].ToString());
-
-                        todo.ToDoType = new ToDoType();
-                        todo.ToDoType.Id = Convert.ToInt64(dr[6].ToString());
-                        todo.ToDoType.Description = dr[7].ToString()!;
-
-                        todo.ToDoStatus = new ToDoStatus();
-                        todo.ToDoStatus.Id = Convert.ToInt64(dr[8].ToString());
-                        todo.ToDoStatus.Description = dr[9].ToString()!;
-
-                        todo.Assigner = new Person();
-                        todo.Assigner.Id = Convert.ToInt64(dr[10].ToString());
-                        todo.Assigner.FirstName = dr[11].ToString();
-                        todo.Assigner.LastName = dr[12].ToString();
-
-                        todo.Assignee = new Person();
-                        todo.Assignee.Id = Convert.ToInt64(dr[13].ToString());
-                        todo.Assignee.FirstName = dr[14].ToString();
-                        todo.Assignee.LastName = dr[15].ToString();
-                        
-                        todo.LastUpdatedDate = Convert.ToDateTime(dr[16].ToString());
-
-                        myTodos.Add(todo);
-                    }
-                }
-
-                return myTodos;
-            }
+            return Query(SelectToDos + "AND " + IsOpen + "ORDER BY td.DueDate ASC");
         }
 
         public List<ToDo> GetUpcomingToDos(long daysInAdvance)
         {
-            var myTodos = new List<ToDo>();
-            ToDo todo;
-
-            var sql = "SELECT td.Id, td.Description, td.CreationDate, td.StartDate, td.DueDate, td.PercentDone, " +
-                "tdt.Id, tdt.Description, tds.Id, tds.Description,  " +
-                "p1.Id, p1.FirstName, p1.LastName, " +
-                "p2.Id Id2, p2.FirstName fn, p2.LastName ln, td.LastUpdatedDate " +
-                "FROM ToDo td, ToDoType tdt, ToDoStatus tds, Person p1, Person p2 " +
-                "WHERE td.ToDoTypeId = tdt.Id " +
-                "AND td.ToDoStatusId = tds.Id " +
-                "AND td.AssignerId = p1.Id " +
+            var sql = SelectToDos +
                 "AND ((td.DueDate BETWEEN @startDate AND @upcomingDate) OR (td.DueDate < @startDate AND td.PercentDone < 100)) " +
-                "AND td.AssigneeId = p2.Id ORDER BY td.DueDate DESC";
+                "AND tds.Description != 'Abandoned' " +
+                "ORDER BY td.DueDate DESC";
 
-            using (IDbConnection connection = _db.CreateConnection())
+            return Query(sql, command =>
             {
-                connection.Open();
-
-                using (IDbCommand command = connection.CreateCommand())
-                {
-                    command.CommandText = sql;
-                    command.AddParameter("@startDate", DateTime.Today.AddDays(-1));
-                    command.AddParameter("@upcomingDate", DateTime.Today.AddDays(daysInAdvance));
-                    
-                    var dr = command.ExecuteReader();
-
-                    while (dr.Read())
-                    {
-                        todo = new ToDo();
-
-                        todo.Id = Convert.ToInt64(dr[0].ToString());
-                        todo.Description = dr[1].ToString();
-                        todo.CreationDate = Convert.ToDateTime(dr[2].ToString());
-                        todo.StartDate = Convert.ToDateTime(dr[3].ToString());
-                        todo.DueDate = DateTime.Parse(dr[4].ToString());
-                        todo.PercentDone = Convert.ToInt16(dr[5].ToString());
-
-                        todo.ToDoType = new ToDoType();
-                        todo.ToDoType.Id = Convert.ToInt64(dr[6].ToString());
-                        todo.ToDoType.Description = dr[7].ToString()!;
-
-                        todo.ToDoStatus = new ToDoStatus();
-                        todo.ToDoStatus.Id = Convert.ToInt64(dr[8].ToString());
-                        todo.ToDoStatus.Description = dr[9].ToString()!;
-
-                        todo.Assigner = new Person();
-                        todo.Assigner.Id = Convert.ToInt64(dr[10].ToString());
-                        todo.Assigner.FirstName = dr[11].ToString();
-                        todo.Assigner.LastName = dr[12].ToString();
-
-                        todo.Assignee = new Person();
-                        todo.Assignee.Id = Convert.ToInt64(dr[13].ToString());
-                        todo.Assignee.FirstName = dr[14].ToString();
-                        todo.Assignee.LastName = dr[15].ToString();
-                        
-                        todo.LastUpdatedDate = Convert.ToDateTime(dr[16].ToString());
-
-                        if (todo.ToDoStatus.Description != "Abandoned")
-                        {
-                            myTodos.Add(todo);
-                        }
-                    }
-                }
-
-                return myTodos;
-            }
+                command.AddParameter("@startDate", DateTime.Today.AddDays(-1));
+                command.AddParameter("@upcomingDate", DateTime.Today.AddDays(daysInAdvance));
+            });
         }
-        
+
+        /// <summary>The open (unresolved) TODOs generated by an event. Normally there is at most one.</summary>
+        public List<ToDo> GetOpenToDosForEvent(long eventId)
+        {
+            return Query(SelectToDos + "AND td.EventId = @eventId AND " + IsOpen + "ORDER BY td.DueDate ASC",
+                command => command.AddParameter("@eventId", eventId));
+        }
+
+        /// <summary>True if the event has ever generated a TODO, resolved or not.</summary>
+        public bool HasAnyToDoForEvent(long eventId)
+        {
+            using IDbConnection db = _db.CreateConnection();
+            return db.ExecuteScalar<long>("SELECT COUNT(*) FROM ToDo WHERE EventId = @eventId;", new { eventId }) > 0;
+        }
+
+        /// <summary>
+        /// Open TODOs with this description that are not linked to any event. TODOs generated before
+        /// they were linked to their event can only be found this way.
+        /// </summary>
+        public List<ToDo> GetOpenUnlinkedToDos(string? description)
+        {
+            return Query(SelectToDos + "AND td.EventId IS NULL AND td.Description = @description AND " + IsOpen + "ORDER BY td.DueDate ASC",
+                command => command.AddParameter("@description", description));
+        }
+
+        /// <summary>Records that the TODO was generated by the event.</summary>
+        public bool LinkToEvent(long todoId, long eventId)
+        {
+            using IDbConnection db = _db.CreateConnection();
+            return db.Execute("UPDATE ToDo SET EventId = @eventId WHERE Id = @todoId;", new { todoId, eventId }) == 1;
+        }
+
         public bool Insert(ToDo todo)
         {
             try
@@ -330,18 +148,23 @@ namespace DataAccess.Repositories
 
                 using (IDbConnection db = _db.CreateConnection())
                 {
-                    string sqlQuery = "INSERT INTO ToDo (Description, StartDate, DueDate, CreationDate, ToDoTypeId, AssignerId, AssigneeId, ToDoStatusId, PercentDone, LastUpdatedDate) " +
-                        "VALUES(@Description, @StartDate, @DueDate, CURRENT_DATE, @ToDoTypeId, @AssignerId, @AssigneeId, @ToDoStatusId, @PercentDone, CURRENT_TIMESTAMP);";
+                    string sqlQuery = "INSERT INTO ToDo (Description, StartDate, DueDate, CreationDate, ToDoTypeId, AssignerId, AssigneeId, ToDoStatusId, PercentDone, LastUpdatedDate, EventId) " +
+                        "VALUES(@Description, @StartDate, @DueDate, CURRENT_DATE, @ToDoTypeId, @AssignerId, @AssigneeId, @ToDoStatusId, @PercentDone, CURRENT_TIMESTAMP, @EventId);";
 
                     return (db.Execute(sqlQuery, todo) == 1);
                 }
             }
-            catch
+            catch (Exception e)
             {
+                Serilog.Log.Error(e, "Unable to insert TODO {Description}", todo?.Description);
                 return false;
             }
         }
-        
+
+        /// <remarks>
+        /// EventId is deliberately not updated: the link to the generating event is set when the
+        /// TODO is created (or by <see cref="LinkToEvent"/>), and an edit must not drop it.
+        /// </remarks>
         public bool Update(ToDo todo)
         {
             try
@@ -366,8 +189,9 @@ namespace DataAccess.Repositories
                     return false;
                 }
             }
-            catch
+            catch (Exception e)
             {
+                Serilog.Log.Error(e, "Unable to update TODO {Id}", todo?.Id);
                 return false;
             }
         }
@@ -394,11 +218,11 @@ namespace DataAccess.Repositories
                 return false;
             }
         }
-        
+
         public bool DoesToDoExist(string? description)
         {
             long count = 0;
-            
+
             var sql = "SELECT td.Id " +
                 "FROM ToDo td, ToDoStatus tds " +
                 "WHERE td.ToDoStatusId = tds.Id " +
@@ -412,8 +236,8 @@ namespace DataAccess.Repositories
                 {
                     command.CommandText = sql;
                     command.AddParameter("@description", description);
-                        
-                    var dr = command.ExecuteReader();
+
+                    using var dr = command.ExecuteReader();
 
                     while (dr.Read())
                     {
@@ -421,8 +245,64 @@ namespace DataAccess.Repositories
                     }
                 }
             }
-            
+
             return count > 0;
+        }
+
+        private List<ToDo> Query(string sql, Action<IDbCommand>? addParameters = null)
+        {
+            var myTodos = new List<ToDo>();
+
+            using IDbConnection connection = _db.CreateConnection();
+            connection.Open();
+
+            using IDbCommand command = connection.CreateCommand();
+            command.CommandText = sql;
+            addParameters?.Invoke(command);
+
+            using var dr = command.ExecuteReader();
+            while (dr.Read())
+            {
+                myTodos.Add(ReadToDo(dr));
+            }
+
+            return myTodos;
+        }
+
+        /// <summary>Reads one row of <see cref="SelectToDos"/>.</summary>
+        private static ToDo ReadToDo(IDataRecord dr)
+        {
+            var todo = new ToDo();
+
+            todo.Id = Convert.ToInt64(dr[0].ToString());
+            todo.Description = dr[1].ToString();
+            todo.CreationDate = Convert.ToDateTime(dr[2].ToString());
+            todo.StartDate = Convert.ToDateTime(dr[3].ToString());
+            todo.DueDate = DateTime.Parse(dr[4].ToString()!);
+            todo.PercentDone = Convert.ToInt16(dr[5].ToString());
+
+            todo.ToDoType = new ToDoType();
+            todo.ToDoType.Id = Convert.ToInt64(dr[6].ToString());
+            todo.ToDoType.Description = dr[7].ToString()!;
+
+            todo.ToDoStatus = new ToDoStatus();
+            todo.ToDoStatus.Id = Convert.ToInt64(dr[8].ToString());
+            todo.ToDoStatus.Description = dr[9].ToString()!;
+
+            todo.Assigner = new Person();
+            todo.Assigner.Id = Convert.ToInt64(dr[10].ToString());
+            todo.Assigner.FirstName = dr[11].ToString();
+            todo.Assigner.LastName = dr[12].ToString();
+
+            todo.Assignee = new Person();
+            todo.Assignee.Id = Convert.ToInt64(dr[13].ToString());
+            todo.Assignee.FirstName = dr[14].ToString();
+            todo.Assignee.LastName = dr[15].ToString();
+
+            todo.LastUpdatedDate = Convert.ToDateTime(dr[16].ToString());
+            todo.EventId = dr.IsDBNull(17) ? null : Convert.ToInt64(dr[17]);
+
+            return todo;
         }
     }
 }

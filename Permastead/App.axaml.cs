@@ -40,10 +40,7 @@ public partial class App : Application
         }
         else
         {
-            // if (!DataAccess.Server.HomesteaderRepository.DatabaseExists())
-            // {
-            //     Log.Logger.Information("New Postgresql database created.");
-            // }
+            UpgradeServerDatabase();
         }
         
         
@@ -76,6 +73,21 @@ public partial class App : Application
         catch (System.Exception e)
         {
             Log.Error(e, "Local database schema migration failed");
+        }
+    }
+
+    /// <summary>
+    /// Adds any columns the server database is missing. A failure is logged and the app continues.
+    /// </summary>
+    private static void UpgradeServerDatabase()
+    {
+        try
+        {
+            DataAccess.Server.HomesteaderRepository.UpgradeSchema();
+        }
+        catch (System.Exception e)
+        {
+            Log.Error(e, "Server database schema upgrade failed");
         }
     }
 

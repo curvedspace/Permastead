@@ -17,10 +17,16 @@ public sealed class TempSqliteDatabase : IDisposable
 
     public IDbConnectionFactory Connections { get; }
 
-    public TempSqliteDatabase(bool createSchema = true)
+    /// <param name="createSchema">Create the baseline schema (version 1).</param>
+    /// <param name="migrate">Then apply every schema migration, as a real install does.</param>
+    public TempSqliteDatabase(bool createSchema = true, bool migrate = true)
     {
         Connections = new SqliteConnectionFactory($"Data Source={Path}");
-        if (createSchema) global::DataAccess.Local.HomesteaderRepository.CreateSchema(Connections);
+        if (!createSchema) return;
+
+        // Same path as a real install: the baseline schema, then every migration.
+        global::DataAccess.Local.HomesteaderRepository.CreateSchema(Connections);
+        if (migrate) new SqliteSchemaMigrator(Connections, LocalSchemaMigrations.All).Migrate();
     }
 
     public void Dispose()

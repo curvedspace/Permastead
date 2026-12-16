@@ -21,7 +21,9 @@ namespace DataAccess.Infrastructure
 
         public static IReadOnlyList<SchemaMigration> All { get; } = new SchemaMigration[]
         {
-            // new(2, "Description of the change", "SQL ..."),
+            new(2, "Link ToDo to the recurring Event that generated it",
+                "ALTER TABLE ToDo ADD COLUMN EventId INTEGER; " +
+                "CREATE INDEX IF NOT EXISTS IX_ToDo_EventId ON ToDo(EventId);"),
         };
     }
 

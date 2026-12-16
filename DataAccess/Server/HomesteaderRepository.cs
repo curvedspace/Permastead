@@ -30,6 +30,23 @@ namespace DataAccess.Server
         }
 
         /// <summary>
+        /// Brings an existing PostgreSQL database up to the current schema. Every statement is
+        /// idempotent, so this is safe to run at each startup. Server databases created before
+        /// these changes get the new columns; new ones already have them from CreateSchema.
+        /// </summary>
+        public static void UpgradeSchema(Infrastructure.IDbConnectionFactory? db = null)
+        {
+            using var connection = (db ?? Infrastructure.DbConnectionFactories.Server).CreateConnection();
+            connection.Open();
+
+            using var command = connection.CreateCommand();
+            command.CommandText =
+                "ALTER TABLE ToDo ADD COLUMN IF NOT EXISTS EventId BIGINT; " +
+                "CREATE INDEX IF NOT EXISTS IX_ToDo_EventId ON ToDo(EventId);";
+            command.ExecuteNonQuery();
+        }
+
+        /// <summary>
         /// Creates the Sqlite database, or recreates it if it already exists.
         /// </summary>
         /// <returns></returns>
@@ -316,7 +333,8 @@ namespace DataAccess.Server
 				ToDoStatusId INTEGER NOT NULL,
 				DueDate TIMESTAMP,
 				PercentDone INTEGER,
-				LastUpdatedDate TIMESTAMP
+				LastUpdatedDate TIMESTAMP,
+				EventId BIGINT
 			);
 
 			--EVENT 
