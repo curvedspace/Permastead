@@ -457,3 +457,4 @@ $RECYCLE.BIN/
 *.lic
 *.AppImage
 Publish/Linux/Build/
+.mcp.json
