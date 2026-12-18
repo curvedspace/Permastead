@@ -26,6 +26,8 @@ public partial class App : Application
 
         AvaloniaXamlLoader.Load(this);
 
+        CalendarMaxDateWorkaround.Register();
+
         if (AppSession.ServiceMode == ServiceMode.Local)
         {
             // DatabaseExists returns true when the database exists or was just created.
